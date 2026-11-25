@@ -1,44 +1,54 @@
-# Tailored for a Relativity Space role building containerized (Docker) software for onboard mission
-# planning and instrument management, via a contact there. The Greenhouse posting first used for this
-# (job 8807517002, Senior Mission Design and Navigation Engineer) may not be the actual role.
-# Leads with mission planning tools, containers/cloud, and instrument-facing software. One page.
+# Tailored for Relativity Space: Staff Fault Management & System Autonomy Engineer, Interplanetary
+# Sciences Program, Mars 2028 (Greenhouse job 8960912002). FDIR owner across comms, compute, and
+# instruments: flight rules, command checking, limit/telemetry monitoring, safing, ICDs, console ops
+# and on-call, Python with agentic tools. Leads with fault response, anomaly ops, and safety calls. One page.
 title: Resume
 
 basics:
+  headline: Mission Operations, Fault Response, and Automation Engineer
   resume: https://tim.fish/resume/   # "Full resume" link in the contact block
 
 sections:
   cu-boulder:
 
   muon:
-    order: [planning, uplinks, devops, telemetry, fdir, leops]
+    order: [fdir, anomalies, leops, procedures, telemetry, alerting, onboarding]
     items:
-      planning:
-        text: Built an extensible orbit analysis tool for finding observation opportunities.
+      fdir:
+        topic: Fault Management
+        text: Built a ground-side fault response system, mitigating ~1 alert per satellite per day.
 
   spacex:
-    order: [drivers, jupyter, daq-officer]
+    order: [safety, daq-officer, drivers, networking]
 
   toro:
-    order: [devops, path-planning]
+    order: [path-planning-bullet]
+    items:
+      path-planning-bullet:
+        topic: Autonomy
+        text: Developed path-planning algorithms for autonomous landscaping robots in Python.
 
   swri:
     # No mission sub-headings here: each bullet names its mission, which saves three lines.
-    order: [planning-tools, lucy-ops, cygnss-data, lambert]
+    order: [cygnss-ops, cygnss-data, lucy-ops, planning-tools]
     items:
+      cygnss-ops:
+        group: null
+        topic: Anomaly Response
+        text: Recovered critical data from a safe-mode CYGNSS satellite while solo-staffing a pass.
+      cygnss-data:
+        group: null
+        topic: Automation
+        text: Cut CYGNSS data processing from 45+ to under 5 minutes, doubling contact cadence.
+      lucy-ops:
+        group: null
+        topic: Commanding
       planning-tools:
         topic: Mission Planning
         text: Worked on Django planning tools for Lucy observations and CYGNSS pass scheduling.
-      lucy-ops:
-        group: null
-      cygnss-data:
-        group: null
-        text: Cut CYGNSS data processing from 45+ to under 5 minutes, doubling contact cadence.
-      lambert:
-        group: null
 
-  new-horizons:
-    order: [optics, signal-processing]
+  publications:
+    order: [cygnss-ops]
 
   technical-skills:
-    order: [python, docker, kubernetes, aws, terraform, grafana, git, bash, sql]
+    order: [python, bash, git, docker, grafana, sql, kubernetes, aws]
