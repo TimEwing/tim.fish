@@ -10,6 +10,8 @@
     // Old URLs that moved. GitHub Pages can't redirect, but it serves this page for any missing file.
     // The resume used to be a static PDF, and that link is still out in the world.
     if (location.pathname === "/assets/resume_tim_ewing.pdf") location.replace("/resume/");
+    // The livecoding page started out as /projects/unhost/.
+    if (location.pathname.startsWith("/projects/unhost")) location.replace("/projects/livecoding/");
   </script>
 </head>
 <body>

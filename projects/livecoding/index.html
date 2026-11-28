@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>livecoding | tim.fish</title>
+  <meta name="description" content="Livecoding software synths and the unhost project">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .embed { aspect-ratio: 16 / 9; width: 100%; height: auto; border: 0; border-radius: 6px; }
+    /* Clips side by side at the same height: each grows in proportion to its width/height ratio. */
+    .clips { display: flex; gap: 1rem; align-items: flex-start; }
+    .clips video { flex: var(--ratio) 1 0; min-width: 0; width: 100%; border-radius: 6px; }
+    @media (max-width: 600px) { .clips { flex-direction: column; align-items: center; } .clips video { width: auto; max-width: 100%; max-height: 80vh; } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="site-title" href="/">tim.fish</a>
+    <nav>
+      <a href="/ai/">AI Usage</a>
+      <a href="/about/">About</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <article>
+      <h1>livecoding<span class="blink">&#9608;</span></h1>
+
+      <p><a class="emphasis" href="https://unhost.tim.fish/?host=flok">Host a Flok jam &rarr;</a> &middot; <a href="https://github.com/TimEwing/unhost/tree/unhost">View source on GitHub</a></p>
+
+      <p>unhost is a fork of <a href="https://github.com/pithings/unkernel">unkernel</a>, a real Linux kernel compiled to WebAssembly that boots in a browser tab. unhost lets those browser-tab machines host servers that other people join with a link: the joiner's browser connects straight to the host's over WebRTC, so no Linux boots on their side and no server in the middle carries the session.</p>
+
+      <p>This project is very much a work in progress! I've been pretty shameless about AI usage here since the project itself isn't really The Art; all I care about is making livecoding more decentralized and more accessible.</p>
+
+      <p>If you haven't heard of livecoding and algoraves, you should check out <a href="https://strudel.cc">strudel.cc</a> or one of the many similar projects; <a href="https://djdave.xyz/">DJ Dave</a> is one of the more popular artists. I sometimes jam with a few groups in this space, though almost always unrecorded (Art is Immediacy or whatever), but if you want to see a hint of the cool stuff happening in this space there's a by all accounts mediocre jam session, a tiny tech demo, and a short clip from one of my favorite jams below.</p>
+
+      <figure>
+        <iframe class="embed" src="https://www.youtube-nocookie.com/embed/FoF5f6xwMlk" title="Flok WeekEndJam 20251129" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+        <figcaption>2025-11-29 <a href="https://www.youtube.com/@Eulerroom">Eulerroom</a></figcaption>
+      </figure>
+
+      <figure class="clips">
+        <video style="--ratio: 0.5625" src="/assets/videos/livecoding_demo.mp4" controls playsinline preload="metadata"></video>
+        <video style="--ratio: 1.7778" src="/assets/videos/livecoding_visuals.mp4" controls playsinline preload="metadata"></video>
+      </figure>
+    </article>
+  </main>
+</body>
+</html>
