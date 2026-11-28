@@ -10,7 +10,7 @@ about/index.html        About / contact page.
 ai/index.html           AI usage notes: sitemap tree + a note per page. The page list (SITEMAP) and
                         the notes (<template id="notes">) are both in this file.
 welcome/index.html      Typewriter "console" intro; its script lives in a <template> on the page.
-projects/<name>/        One page per project (omnichrome, kepler, nh-convert, swri).
+projects/<name>/        One page per project (unhost, omnichrome, kepler, nh-convert, swri).
                         swri/ is unlisted: still served, but not linked from home or /ai/.
 resume/                 Resume as data: master.yaml + variants/*.yaml, rendered by index.html.
                         Served live at /resume/ (there is no static PDF). See resume/README.md.

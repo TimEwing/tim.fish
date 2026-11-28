@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>unhost | tim.fish</title>
+  <meta name="description" content="Linux machines in a browser tab that can host servers other people join with a link.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .embed { aspect-ratio: 16 / 9; width: 100%; height: auto; border: 0; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="site-title" href="/">tim.fish</a>
+    <nav>
+      <a href="/ai/">AI Usage</a>
+      <a href="/about/">About</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <article>
+      <h1>unhost<span class="blink">&#9608;</span></h1>
+
+      <p><a class="emphasis" href="https://unhost.tim.fish/?host=flok">Host a Flok jam &rarr;</a> &middot; <a href="https://github.com/TimEwing/unhost/tree/unhost">View source on GitHub</a></p>
+
+      <p>unhost is a fork of <a href="https://github.com/pithings/unkernel">unkernel</a>, a real Linux kernel compiled to WebAssembly that boots in a browser tab. unhost lets those browser-tab machines host servers that other people join with a link: the joiner's browser connects straight to the host's over WebRTC, so no Linux boots on their side and no server in the middle carries the session.</p>
+
+      <!-- TODO: why you built it / what it's for -->
+
+      <h2>Flok jams</h2>
+
+      <!-- TODO: intro to Flok and the jam below -->
+
+      <figure>
+        <iframe class="embed" src="https://www.youtube-nocookie.com/embed/FoF5f6xwMlk" title="Flok WeekEndJam 20251129: cleary x ldle x jane x nottim" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+        <figcaption>Flok WeekEndJam, 2025-11-29 (cleary x ldle x jane x nottim), from <a href="https://www.youtube.com/@Eulerroom">Eulerroom</a></figcaption>
+      </figure>
+
+      <h2>How it works</h2>
+
+      <!-- TODO: hosting/joining, the guest's host command, recipes, deploy -->
+    </article>
+  </main>
+</body>
+</html>
