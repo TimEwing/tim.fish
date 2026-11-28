@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI usage notes | tim.fish</title>
+  <meta name="description" content="Notes on where and how AI tools were used to build each page of tim.fish.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .sitemap {
+      margin: 1.5rem 0;
+      padding: 1rem 1.25rem;
+      background: var(--console);
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+    .sitemap ul { list-style: none; margin: 0; padding: 0; }
+    .sitemap li { white-space: nowrap; }
+    .sitemap .branch { color: #777; white-space: pre; }
+    .sitemap .dir { color: #666; padding: 0 0.25rem; } /* folder with no page of its own, e.g. projects/ */
+    .sitemap a { text-decoration: none; padding: 0 0.25rem; border-radius: 4px; }
+    .sitemap a, .sitemap a:visited { color: var(--text); }
+    .sitemap a.empty, .sitemap a.empty:visited { color: #888; }
+    .sitemap a:hover { color: var(--link); }
+    .sitemap a[aria-current] { background: var(--card); color: var(--link); }
+    /* Filled-in pages get a green dot. */
+    .sitemap a.filled::after { content: " \25CF"; color: var(--link); font-size: 0.75em; }
+
+    .legend { color: #aaa; font-size: 0.8rem; margin: -0.75rem 0 1.5rem; }
+    .legend .dot { color: var(--link); }
+
+    .note { min-height: 8rem; padding: 0 0 1rem; }
+    .note h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+    .note h2 a { font-family: var(--mono); font-size: 0.9rem; font-weight: normal; }
+    .note .placeholder { color: #888; font-style: italic; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="site-title" href="/">tim.fish</a>
+    <nav>
+      <a href="/about/">About</a>
+      <a href="/resume/">Resume</a>
+      <a href="https://github.com/TimEwing">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <article>
+      <h1>AI usage notes</h1>
+      <p>Where and how I used AI tools to build the pages on this site.</p>
+
+      <nav class="sitemap" id="sitemap" aria-label="Sitemap"></nav>
+      <p class="legend"><span class="dot">&#9679;</span> has a note</p>
+
+      <section class="note" id="note" aria-live="polite"></section>
+    </article>
+  </main>
+
+  <!--
+    SITEMAP: every page on the site. Add an entry when you add a page.
+    (Regenerate the list with: find . -name index.html -not -path './.git/*' | sort)
+  -->
+  <script>
+    var SITEMAP = [
+      { path: "/",                     title: "Home" },
+      { path: "/about/",               title: "About" },
+      { path: "/ai/",                  title: "AI usage notes" },
+      { path: "/kepler/",              title: "kepler playground" },
+      { path: "/omni/",                title: "omnichrome playground" },
+      { path: "/projects/kepler/",     title: "kepler.py" },
+      { path: "/projects/nh-convert/", title: "nh_convert.sh" },
+      { path: "/projects/omnichrome/", title: "omnichrome.py" },
+      { path: "/projects/swri/",       title: "Southwest Research Institute" },
+      { path: "/resume/",              title: "Resume" },
+      { path: "/welcome/",             title: "Welcome" }
+    ];
+  </script>
+
+  <!--
+    NOTES: one <section data-path="..."> per page, written as plain HTML.
+    A section with no text in it (only comments, say) shows as "Not yet filled in".
+    A note for a path missing from SITEMAP still shows up in the tree.
+  -->
+  <template id="notes">
+    <section data-path="/">
+      The site as a whole has gone through a few different iterations, each with highly varied amounts of AI usage. Originally, it was a fully hand-coded messy experiment on writing a little toy that replaced content and duplicated the functions of the header bar without ever fully reloading the page (which was almost certainly already a solved problem when I solved it many years ago).
+      <br>
+      Most recently, I had Claude remove all of the weird code, boilerplating, template libraries (ugh, jekyll), et cetera, and replace the site with (nearly) dependency free, static, basic HTML+CSS+JS. Claude also did a grammar and spelling check for me, though an LLM was probably overkill there.
+    </section>
+    <section data-path="/omni/">
+      <!-- Write the omnichrome playground note here, e.g. <p>...</p> -->
+    </section>
+
+    <section data-path="/kepler/">
+      <!-- Write the kepler playground note here, e.g. <p>...</p> -->
+    </section>
+
+    <section data-path="/about/">
+      <!-- About -->
+    </section>
+
+    <section data-path="/ai/">
+      <!-- AI usage notes (this page) -->
+    </section>
+
+    <section data-path="/projects/kepler/">
+      <!-- kepler.py -->
+    </section>
+
+    <section data-path="/projects/nh-convert/">
+      <!-- nh_convert.sh -->
+    </section>
+
+    <section data-path="/projects/omnichrome/">
+      <!-- omnichrome.py -->
+    </section>
+
+    <section data-path="/projects/swri/">
+      <!-- Southwest Research Institute -->
+    </section>
+
+    <section data-path="/resume/">
+      The text in my resume is ~95% handwritten. However, there's a framework that lets me store the individual bullet points of the resume as a single large yaml so I can keep a canonical record and pull individual points out for specific jobs. The framework and code that renders it into a form that matches my old google docs resume (and can be exported to pdf) were vibecoded in an evening.
+    </section>
+
+    <section data-path="/welcome/">
+      Other than cleanup, the welcome page was written by hand - I let an agent clean it up during the great Jekyll purge but otherwise wrote it myself. 
+    </section>
+  </template>
+
+  <script>
+    (function () {
+      // Collect the notes. Only sections with real text count as filled in.
+      var notes = {};
+      document.getElementById("notes").content.querySelectorAll("section[data-path]").forEach(function (s) {
+        if (s.textContent.trim()) notes[s.getAttribute("data-path")] = s;
+      });
+
+      // Pages = SITEMAP + any noted path that isn't in it.
+      var pages = {};
+      SITEMAP.forEach(function (p) { pages[p.path] = p; });
+      Object.keys(notes).forEach(function (path) {
+        if (!pages[path]) pages[path] = { path: path, title: path };
+      });
+
+      // Build a tree keyed by path segment. Folders with no page of their own (like /projects/) are plain labels.
+      var root = { name: "tim.fish", page: pages["/"], children: {} };
+      Object.keys(pages).forEach(function (path) {
+        if (path === "/") return;
+        var node = root;
+        path.split("/").filter(Boolean).forEach(function (seg) {
+          node.children[seg] = node.children[seg] || { name: seg, children: {} };
+          node = node.children[seg];
+        });
+        node.page = pages[path];
+      });
+
+      var links = {};
+
+      function label(node) {
+        if (!node.page) {
+          var span = document.createElement("span");
+          span.className = "dir";
+          span.textContent = node.name + "/";
+          return span;
+        }
+        var a = document.createElement("a");
+        a.href = "#" + node.page.path;
+        a.textContent = node === root ? node.name : node.name + "/";
+        a.title = node.page.title;
+        a.className = notes[node.page.path] ? "filled" : "empty";
+        links[node.page.path] = a;
+        return a;
+      }
+
+      // Draws "├── name/" lines, recursing into children in alphabetical order.
+      function render(node, prefix, list) {
+        var names = Object.keys(node.children).sort();
+        names.forEach(function (name, i) {
+          var child = node.children[name];
+          var last = i === names.length - 1;
+          var li = document.createElement("li");
+          var branch = document.createElement("span");
+          branch.className = "branch";
+          branch.textContent = prefix + (last ? "└── " : "├── ");
+          li.appendChild(branch);
+          li.appendChild(label(child));
+          list.appendChild(li);
+          render(child, prefix + (last ? "    " : "│   "), list);
+        });
+      }
+
+      var ul = document.createElement("ul");
+      var top = document.createElement("li");
+      top.appendChild(label(root));
+      ul.appendChild(top);
+      render(root, "", ul);
+      document.getElementById("sitemap").appendChild(ul);
+
+      var noteBox = document.getElementById("note");
+
+      function show(path) {
+        var page = pages[path];
+        Object.keys(links).forEach(function (p) {
+          if (p === path) links[p].setAttribute("aria-current", "page");
+          else links[p].removeAttribute("aria-current");
+        });
+        noteBox.innerHTML = "";
+        if (!page) return;
+
+        var h2 = document.createElement("h2");
+        h2.appendChild(document.createTextNode(page.title));
+        var visit = document.createElement("a");
+        visit.href = page.path;
+        visit.textContent = page.path;
+        h2.appendChild(visit);
+        noteBox.appendChild(h2);
+
+        if (notes[path]) {
+          noteBox.appendChild(document.importNode(notes[path], true));
+        } else {
+          var p = document.createElement("p");
+          p.className = "placeholder";
+          p.textContent = "Not yet filled in.";
+          noteBox.appendChild(p);
+        }
+      }
+
+      // The hash picks the page (#/omni/), so notes can be linked to directly. Defaults to the first filled-in page.
+      function fromHash() {
+        var path = decodeURIComponent(location.hash.slice(1));
+        if (!pages[path]) path = Object.keys(notes).sort()[0] || "/";
+        show(path);
+      }
+      window.addEventListener("hashchange", fromHash);
+      fromHash();
+    })();
+  </script>
+</body>
+</html>

@@ -7,6 +7,8 @@ Tim Ewing's personal website: plain HTML, CSS, and a little vanilla JS. There ar
 ```
 index.html              Home: profile + project cards. Sends first-time visitors (per session) to /welcome/.
 about/index.html        About / contact page.
+ai/index.html           AI usage notes: sitemap tree + a note per page. The page list (SITEMAP) and
+                        the notes (<template id="notes">) are both in this file.
 welcome/index.html      Typewriter "console" intro; its script lives in a <template> on the page.
 projects/<name>/        One page per project (omnichrome, kepler, nh-convert, swri).
                         swri/ is unlisted: still served, but not linked from the home page.
@@ -31,6 +33,7 @@ URLs map directly to folders: `projects/kepler/index.html` is served at `/projec
 
 - Every page is a complete HTML document. The masthead (`<header class="masthead">`) is copied into each page instead of being templated. If you change the nav, update every `*.html` (`grep -rl masthead --include=*.html .`).
 - Use root-relative links (`/assets/...`, `/projects/...`).
+- **Adding a page:** add it to the `SITEMAP` list in `ai/index.html` so it shows up on the AI usage notes page.
 - **Adding a project:** copy an existing `projects/<name>/index.html`, then add a card for it in `index.html`. Cards are listed newest first.
 
 ## Local preview

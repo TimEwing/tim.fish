@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kepler playground | tim.fish</title>
+  <meta name="description" content="Simulate what a telescope sees when an exoplanet transits its star, right in your browser.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .app {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 2rem;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+    @media (max-width: 860px) { .app { grid-template-columns: minmax(0, 1fr); } }
+    [hidden] { display: none !important; }
+
+    .intro { grid-column: 1 / -1; }
+    .intro h1 { margin: 0 0 0.25rem; font-size: 2rem; }
+    .intro p { margin: 0; max-width: 75ch; }
+
+    .controls { display: flex; flex-direction: column; gap: 1rem; }
+    .controls fieldset { min-width: 0; margin: 0; padding: 0.75rem; border: 1px solid var(--rule); border-radius: 8px; }
+    .controls legend { padding: 0 0.35rem; font-family: var(--mono); font-size: 0.85rem; color: #bbb; }
+    .field { display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.7rem; }
+    .field:last-child { margin-bottom: 0; }
+    .field > label { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.5rem; font-size: 0.9rem; }
+    .field output { margin-left: auto; font-family: var(--mono); font-size: 0.8rem; color: var(--link); text-align: right; }
+    .hint { font-size: 0.78rem; color: #aaa; line-height: 1.35; }
+    .row { display: flex; gap: 0.5rem; align-items: center; }
+    .row > input[type=range] { flex: 1; min-width: 0; }
+    .row > input[type=number] { width: 5.5rem; flex: 0 0 auto; }
+
+    select, input[type=number], button {
+      font: inherit; font-size: 0.9rem; color: var(--text);
+      background: #221a1d; border: 1px solid var(--rule); border-radius: 6px; padding: 0.3rem 0.5rem;
+    }
+    select { width: 100%; }
+    input[type=range] { width: 100%; accent-color: var(--link); }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--link); color: var(--link); }
+    button:disabled { opacity: 0.45; cursor: default; }
+
+    .stage { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+    .canvas-wrap { position: relative; background: var(--card); border-radius: 10px; padding: 10px; }
+    #view { display: block; width: 100%; height: auto; cursor: default; }
+
+    .transport { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .transport input[type=range] { flex: 1; min-width: 160px; }
+    .transport select { width: auto; }
+    #play { min-width: 5.5rem; }
+
+    .status { font-family: var(--mono); font-size: 0.85rem; min-height: 1.3em; }
+    .status.error { color: #ff7a9c; }
+    .readouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 0.5rem; }
+    .readouts div { background: #1d1619; border: 1px solid var(--rule); border-radius: 8px; padding: 0.45rem 0.6rem; }
+    .readouts span { display: block; font-size: 0.75rem; color: #aaa; }
+    .readouts b { font-family: var(--mono); font-weight: normal; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="site-title" href="/">tim.fish</a>
+    <nav>
+      <a href="/about/">About</a>
+      <a href="/resume/">Resume</a>
+      <a href="https://github.com/TimEwing">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="app">
+    <section class="intro">
+      <h1>kepler playground<span class="blink">&#9608;</span></h1>
+      <p>what a telescope sees when a planet crosses in front of its star: the sensor's pixels,
+        the transit up close, the orbit from above (to scale), and the lightcurve with noise. this is the actual
+        <a href="https://github.com/TimEwing/kepler">kepler</a> geometry code, running in your browser via webassembly.
+        <a href="/projects/kepler/">how it works</a>.</p>
+    </section>
+
+    <form class="controls" id="controls" onsubmit="return false">
+      <fieldset>
+        <legend>preset</legend>
+        <div class="field">
+          <select id="preset"></select>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>orbit</legend>
+        <div class="field">
+          <label for="sma">semi-major axis <output id="sma-out"></output></label>
+          <input type="range" id="sma" min="5" max="10" step="any">
+        </div>
+        <div class="field">
+          <label for="ecc">eccentricity <output id="ecc-out"></output></label>
+          <input type="range" id="ecc" min="0" max="0.95" step="any">
+        </div>
+        <div class="field">
+          <label for="ape">argument of periapsis <output id="ape-out"></output></label>
+          <input type="range" id="ape" min="0" max="359" step="1">
+          <span class="hint">rotates the orbit; earth is off to the right in the top-down view.</span>
+        </div>
+        <div class="field">
+          <label for="inc">tilt from edge-on</label>
+          <div class="row">
+            <input type="range" id="inc" min="0" max="10" step="0.01">
+            <input type="number" id="inc-num" min="0" max="90" step="0.01">
+          </div>
+          <span class="hint">0° means we see the orbit exactly edge-on.</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>bodies</legend>
+        <div class="field">
+          <label for="srad">star radius <output id="srad-out"></output></label>
+          <input type="range" id="srad" min="3" max="7" step="any">
+        </div>
+        <div class="field">
+          <label for="prad">planet radius <output id="prad-out"></output></label>
+          <input type="range" id="prad" min="3" max="6.301" step="any">
+        </div>
+        <div class="field">
+          <label for="mass">star mass <output id="mass-out"></output></label>
+          <input type="range" id="mass" min="-7" max="2" step="any">
+          <span class="hint">sets the orbital period (kepler's third law), which turns the animation into real hours.</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>telescope</legend>
+        <div class="field">
+          <label for="pixels">sensor pixels <output id="pixels-out"></output></label>
+          <input type="range" id="pixels" min="2" max="32" step="1">
+        </div>
+        <div class="field">
+          <label for="telescope">lightcurve noise</label>
+          <select id="telescope">
+            <option value="kepler">kepler: 30 ppm per 6.5 h, 4 years</option>
+            <option value="tess">tess: 60 ppm per hour, 27 days</option>
+            <option value="custom">custom</option>
+            <option value="none">none</option>
+          </select>
+          <span class="hint" id="tel-hint"></span>
+        </div>
+        <div class="field" id="noise-field">
+          <label for="noise">noise per point <output id="noise-out"></output></label>
+          <input type="range" id="noise" min="-4" max="0.7" step="any">
+          <span class="hint">standard deviation of each lightcurve point, as a fraction of the star's total light.</span>
+        </div>
+        <div class="field">
+          <button type="button" id="reroll" title="new random noise">🎲 reroll noise</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="stage">
+      <div class="canvas-wrap"><canvas id="view" width="1000" height="560"></canvas></div>
+      <div class="transport">
+        <button type="button" id="play" disabled>pause</button>
+        <input type="range" id="scrub" min="0" max="199" value="0" aria-label="frame">
+        <select id="speed" aria-label="playback speed">
+          <option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+        <button type="button" id="record" disabled>download video</button>
+      </div>
+      <div class="status" id="status" aria-live="polite">loading python…</div>
+      <div class="readouts">
+        <div><span>transits?</span><b id="r-transits">–</b></div>
+        <div><span>impact parameter</span><b id="r-impact">–</b></div>
+        <div><span>transit depth</span><b id="r-depth">–</b></div>
+        <div><span>transit length</span><b id="r-duration">–</b></div>
+        <div><span>orbital period</span><b id="r-period">–</b></div>
+        <div><span>transits stacked</span><b id="r-stacked">–</b></div>
+        <div><span>detected?</span><b id="r-snr">–</b></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  const $ = (id) => document.getElementById(id);
+  const R_SUN = 696_000, R_JUP = 69_911, R_EARTH = 6_371, AU = 149_597_871;
+
+  // ---------- presets ----------
+  // Solar system: mean radius, semi-major axis, eccentricity around the sun, seen exactly edge-on
+  const SUN = { srad: 696_000, mass: 1, ape: 0, inc: 0, pixels: 8, telescope: 'kepler', noise: 0.001 };
+  const PRESETS = {
+    mercury: { group: 'sun', label: 'mercury', ...SUN, sma: 57.909e6, ecc: 0.2056, prad: 2_440 },
+    venus: { group: 'sun', label: 'venus', ...SUN, sma: 108.21e6, ecc: 0.0068, prad: 6_052 },
+    earth: { group: 'sun', label: 'earth', ...SUN, sma: 149.598e6, ecc: 0.0167, prad: 6_371 },
+    mars: { group: 'sun', label: 'mars', ...SUN, sma: 227.94e6, ecc: 0.0934, prad: 3_390 },
+    jupiter: { group: 'sun', label: 'jupiter', ...SUN, sma: 778.57e6, ecc: 0.0489, prad: 69_911 },
+    saturn: { group: 'sun', label: 'saturn', ...SUN, sma: 1433.53e6, ecc: 0.0565, prad: 58_232 },
+    uranus: { group: 'sun', label: 'uranus', ...SUN, sma: 2872.46e6, ecc: 0.0457, prad: 25_362 },
+    neptune: { group: 'sun', label: 'neptune', ...SUN, sma: 4495.06e6, ecc: 0.0113, prad: 24_622 },
+    hot: { group: 'other', label: 'hot jupiter (0.05 au)', ...SUN, sma: 7.5e6, inc: 2, ecc: 0, prad: 83_893 },
+    eccentric: { group: 'other', label: 'eccentric, tilted orbit', ...SUN, sma: 30e6, ecc: 0.7, ape: 300, inc: 1, prad: 120_000 },
+    lunar: { group: 'other', label: "lunar eclipse (earth's shadow over the moon)", ...SUN, sma: 384_400, ecc: 0.0549, inc: 0.2,
+      srad: 1_737, prad: 4_600, mass: 3.003e-6 },
+    defaults: { group: 'other', label: 'huge planet (nearly star-sized)', ...SUN, sma: 9e6, ecc: 0, inc: 0.573, prad: 680_000,
+      telescope: 'custom', noise: 0.001 },
+  };
+  for (const [group, label] of [['sun', 'around the sun'], ['other', 'other setups']]) {
+    const g = document.createElement('optgroup'); g.label = label;
+    for (const [k, p] of Object.entries(PRESETS)) if (p.group === group) g.append(new Option(p.label, k));
+    $('preset').append(g);
+  }
+  $('preset').add(new Option('custom', 'custom'));
+  const TEL_HINTS = {
+    kepler: "kepler's measured precision for a 12th-magnitude sun-like star (it was designed for 20 ppm), with every transit in its 4-year mission stacked.",
+    tess: "tess's typical precision on hourly timescales, over one 27-day sector. long orbits only get one transit, if you're lucky.",
+    custom: '', none: 'a perfect telescope.',
+  };
+
+  // ---------- control <-> value mapping (log sliders for distances and noise) ----------
+  const get = {
+    sma: () => 10 ** +$('sma').value,
+    ecc: () => +$('ecc').value,
+    ape: () => +$('ape').value,
+    inc: () => +$('inc-num').value,
+    srad: () => 10 ** +$('srad').value,
+    prad: () => 10 ** +$('prad').value,
+    pixels: () => +$('pixels').value,
+    noise: () => +$('noise').value <= -3.99 ? 0 : 10 ** +$('noise').value / 100,
+    mass: () => 10 ** +$('mass').value,
+    telescope: () => $('telescope').value,
+  };
+  const set = {
+    sma: (v) => $('sma').value = Math.log10(v),
+    ecc: (v) => $('ecc').value = v,
+    ape: (v) => $('ape').value = v,
+    inc: (v) => { $('inc-num').value = v; $('inc').value = Math.min(10, v); },
+    srad: (v) => $('srad').value = Math.log10(v),
+    prad: (v) => $('prad').value = Math.log10(v),
+    pixels: (v) => $('pixels').value = v,
+    noise: (v) => $('noise').value = v > 0 ? Math.log10(v * 100) : -4,
+    mass: (v) => $('mass').value = Math.log10(v),
+    telescope: (v) => $('telescope').value = v,
+  };
+
+  const fmtKm = (km) => km >= 1e9 ? `${(km / 1e9).toPrecision(3)} billion km` : km >= 1e6 ? `${(km / 1e6).toPrecision(3)} million km` : `${Math.round(km).toLocaleString()} km`;
+  function hours(h) {
+    return h < 48 ? `${sig(h)} hours` : h < 24 * 365.25 * 2 ? `${sig(h / 24)} days` : `${sig(h / 24 / 365.25)} years`;
+  }
+  const plural = (v, word) => `${sig(v)} ${word}${sig(v) === '1' ? '' : 's'}`;
+  const sig = (v, n = 3) => Number(v.toPrecision(n)).toLocaleString(undefined, { maximumSignificantDigits: n });
+  function pct(v) {
+    if (v === 0) return '0%';
+    const p = v * 100;
+    return p >= 1 ? `${p.toFixed(1)}%` : p >= 0.01 ? `${sig(p, 2)}%` : `${sig(p, 2)}%`;
+  }
+
+  function updateLabels() {
+    const sma = get.sma(), srad = get.srad(), prad = get.prad(), n = get.pixels();
+    $('sma-out').textContent = `${fmtKm(sma)} · ${sig(sma / AU)} au`;
+    $('ecc-out').textContent = get.ecc().toFixed(3);
+    $('ape-out').textContent = `${get.ape()}°`;
+    $('srad-out').textContent = `${fmtKm(srad)} · ${plural(srad / R_SUN, 'sun')}`;
+    $('prad-out').textContent = `${fmtKm(prad)} · ${plural(prad / R_JUP, 'jupiter')} · ${plural(prad / R_EARTH, 'earth')}`;
+    $('pixels-out').textContent = `${n}×${n}`;
+    $('noise-out').textContent = get.noise() === 0 ? 'none' : pct(get.noise());
+    const m = get.mass();
+    $('mass-out').textContent = m >= 0.01 ? plural(m, 'sun') : plural(m * 332_946, 'earth');
+    $('noise-field').hidden = get.telescope() !== 'custom';
+    $('tel-hint').textContent = TEL_HINTS[get.telescope()];
+  }
+
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    for (const k of ['sma', 'ecc', 'ape', 'inc', 'srad', 'prad', 'pixels', 'noise', 'mass', 'telescope']) set[k](p[k]);
+    updateLabels();
+  }
+
+  // ---------- worker ----------
+  let worker, ready = false, runId = 0, seed = 1, debounce = null;
+  let sim = null;       // setup data for the current run
+  let sensor = [];      // Uint8Array per frame (may be partially filled while streaming)
+  let frame = 0, playing = true, lastT = 0, acc = 0;
+  const FPS = 40;       // the original animated at 25ms per frame
+
+  function startWorker() {
+    worker = new Worker('worker.js', { type: 'module' });
+    worker.onmessage = (e) => handlers[e.data.type]?.(e.data);
+    worker.onerror = (e) => status(e.message || 'worker crashed', true);
+  }
+
+  const handlers = {
+    status: (m) => status(m.text),
+    ready: () => { ready = true; $('play').disabled = false; run(); },
+    setup: (m) => {
+      if (m.id !== runId) return;
+      sim = m.data;
+      sensor = new Array(sim.frames.length);
+      $('scrub').max = sim.frames.length - 1;
+      frame = Math.min(frame, sim.frames.length - 1);
+      setReadouts(sim);
+      status(`computing sensor pixels… 0%`);
+      $('record').disabled = true;
+    },
+    frame: (m) => {
+      if (m.id !== runId) return;
+      sensor[m.i] = m.img;
+      if (m.i % 10 === 0) status(`computing sensor pixels… ${Math.round(100 * m.i / sim.frames.length)}%`);
+    },
+    sensordone: (m) => {
+      if (m.id !== runId) return;
+      status(`ready · sensor took ${m.seconds.toFixed(1)}s`);
+      $('record').disabled = false;
+    },
+    notransit: (m) => {
+      if (m.id !== runId) return;
+      sim = null; sensor = [];
+      setReadouts(null);
+      status(`no transit: ${m.message}`, true);
+      $('record').disabled = true;
+    },
+    error: (m) => { if (m.id === undefined || m.id === runId) status(m.message, true); },
+  };
+
+  function run() {
+    if (!ready) return;
+    runId++;
+    worker.postMessage({
+      type: 'run', id: runId,
+      params: { sma: get.sma(), ecc: get.ecc(), ape: get.ape(), inc: get.inc(), solar_rad: get.srad(),
+        planet_rad: get.prad(), noise: get.noise(), pixels: get.pixels(), seed,
+        star_mass: get.mass(), telescope: get.telescope() },
+    });
+  }
+  const runSoon = () => { clearTimeout(debounce); debounce = setTimeout(run, 250); };
+
+  function status(text, isError = false) {
+    $('status').textContent = text;
+    $('status').className = 'status' + (isError ? ' error' : '');
+  }
+  function setReadouts(s) {
+    const k = s ? s.planet_rad / s.solar_rad : 0;
+    $('r-transits').textContent = !s ? 'no' : !s.transits ? 'no, it passes by'
+      : s.depth >= 0.99999 ? 'yes, total eclipse' : s.impact + k <= 1 ? 'yes, full' : 'yes, grazing';
+    $('r-impact').textContent = s ? `${s.impact.toFixed(3)} star radii` : '–';
+    $('r-depth').textContent = s ? pct(s.depth) : '–';
+    $('r-duration').textContent = s && s.transits ? `${hours(s.duration_hours)} · ${sig(s.duration * 100, 3)}% of orbit` : '–';
+    $('r-period').textContent = s ? hours(s.period_hours) : '–';
+    $('r-stacked').textContent = !s ? '–' : ['kepler', 'tess'].includes(get.telescope()) ? String(s.n_transits) : '–';
+    $('r-snr').textContent = !s || !s.transits ? '–' : s.snr == null ? 'yes (no noise)'
+      : `${s.snr >= s.threshold ? 'yes' : 'no'}, ${s.snr >= 100 ? Math.round(s.snr) : s.snr.toFixed(1)}σ of ${s.threshold}σ`;
+  }
+
+  // ---------- drawing ----------
+  const cv = $('view'), ctx = cv.getContext('2d');
+  const W = 1000, H = 560;
+  const P = {   // panel rects, like the original's 2x3 subplot grid
+    sensor: { x: 10, y: 10, w: 320, h: 320 },
+    transit: { x: 340, y: 10, w: 320, h: 320 },
+    topdown: { x: 670, y: 10, w: 320, h: 320 },
+    curve: { x: 10, y: 345, w: 980, h: 205 },
+  };
+  const C = { panel: '#140d10', edge: '#434040', label: '#9a9094', orbit: '#5b8cff', star: '#ffee44', band: 'rgba(255,255,255,0.10)',
+    planet: '#000', planetEdge: '#8a8085', curve: '#6fb3ff', cursor: '#ff3b5c' };
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // matplotlib's 'hot' colormap
+  function hot(v) {
+    const x = v / 255;
+    const c = (t) => Math.max(0, Math.min(1, t)) * 255;
+    return [c(x / 0.365079), c((x - 0.365079) / 0.380953), c((x - 0.746032) / 0.253968)];
+  }
+
+  function panel(r, label) {
+    ctx.fillStyle = C.panel;
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = C.edge; ctx.lineWidth = 1;
+    ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+    if (label) {
+      ctx.fillStyle = C.label; ctx.font = '12px ui-monospace, Menlo, Consolas, monospace';
+      ctx.textBaseline = 'top'; ctx.fillText(label, r.x + 8, r.y + 7);
+    }
+  }
+  function clip(r, fn) { ctx.save(); ctx.beginPath(); ctx.rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2); ctx.clip(); fn(); ctx.restore(); }
+  function disc(x, y, r, fill, stroke) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  const off = document.createElement('canvas'), offCtx = off.getContext('2d');
+
+  function drawSensor() {
+    const r = P.sensor;
+    panel(r);
+    const img = sensor[frame];
+    const n = get.pixels();
+    const s = r.w - 40, x0 = r.x + 20, y0 = r.y + 20;
+    if (sim && img && img.length === n * n) {
+      off.width = n; off.height = n;
+      const id = offCtx.createImageData(n, n);
+      for (let i = 0; i < n * n; i++) { const [R, G, B] = hot(img[i]); id.data.set([R, G, B, 255], i * 4); }
+      offCtx.putImageData(id, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(off, x0, y0, s, s);
+    } else if (sim) {
+      ctx.fillStyle = C.label; ctx.font = '13px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('computing…', r.x + r.w / 2, r.y + r.h / 2); ctx.textAlign = 'left';
+    }
+    panel_label(r, `sensor · ${n}×${n} px`);
+  }
+  function panel_label(r, text) {
+    ctx.fillStyle = C.label; ctx.font = '12px ui-monospace, Menlo, Consolas, monospace'; ctx.textBaseline = 'top';
+    ctx.fillText(text, r.x + 8, r.y + 4);
+  }
+
+  function drawTransit() {
+    const r = P.transit;
+    panel(r);
+    if (!sim) return panel_label(r, 'transit');
+    clip(r, () => {
+      ctx.fillStyle = '#000'; ctx.fillRect(r.x, r.y, r.w, r.h);
+      const k = r.w / (2.2 * sim.solar_rad), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      disc(cx, cy, sim.solar_rad * k, '#fff');
+      const [px, py] = sim.frames[frame].transit;   // already flipped about x, like the original
+      // canvas y grows downward, matplotlib's grows upward
+      disc(cx + px * k, cy - py * k, Math.max(sim.planet_rad * k, 0.75), C.planet, C.planetEdge);
+    });
+    panel_label(r, 'transit');
+  }
+
+  function drawTopdown() {
+    const r = P.topdown;
+    panel(r);
+    if (!sim) return panel_label(r, 'top-down (to scale)');
+    clip(r, () => {
+      // fit the orbit's bounding box (with 5% margins) into the panel, equal aspect
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const [x, y] of sim.orbit) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const mx = (x1 - x0) * 0.05, my = (y1 - y0) * 0.05;
+      x0 -= mx; x1 += mx; y0 -= my; y1 += my;
+      const pad = 22, k = Math.min((r.w - 2 * pad) / (x1 - x0), (r.h - 2 * pad) / (y1 - y0));
+      const ox = r.x + r.w / 2 - k * (x0 + x1) / 2, oy = r.y + r.h / 2 + k * (y0 + y1) / 2;
+      const X = (x) => ox + x * k, Y = (y) => oy - y * k;
+      // line of sight to earth (+x)
+      ctx.fillStyle = C.band;
+      const bh = Math.max(2 * sim.solar_rad * k, 1);
+      ctx.fillRect(X(0), Y(0) - bh / 2, r.x + r.w - X(0), bh);
+      ctx.strokeStyle = C.orbit; ctx.lineWidth = 1.25; ctx.beginPath();
+      sim.orbit.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
+      ctx.closePath(); ctx.stroke();
+      disc(X(0), Y(0), Math.max(sim.solar_rad * k, 3), C.star);
+      const [px, py] = sim.frames[frame].topdown;
+      disc(X(px), Y(py), Math.max(sim.planet_rad * k, 2.5), C.planet, C.planetEdge);
+      ctx.fillStyle = C.label; ctx.font = '11px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillText('to earth →', r.x + r.w - 6, r.y + r.h - 4); ctx.textAlign = 'left';
+    });
+    panel_label(r, 'top-down (to scale)');
+  }
+
+  function drawCurve() {
+    const r = P.curve;
+    panel(r);
+    if (!sim) return panel_label(r, 'lightcurve');
+    const M = sim.curve_M, F = sim.curve, n = F.length;
+    // With noise: bin the points (like averaging exposures) so a real dip shows up by eye
+    const BINS = 16, binned = [];
+    if (sim.sigma > 0) {
+      for (let b = 0; b < BINS; b++) {
+        const i0 = Math.floor(b * n / BINS), i1 = Math.floor((b + 1) * n / BINS);
+        let sm = 0, sf = 0;
+        for (let i = i0; i < i1; i++) { sm += M[i]; sf += F[i]; }
+        binned.push([sm / (i1 - i0), sf / (i1 - i0)]);
+      }
+    }
+    // y range: fit the binned curve (raw points that fall outside are clipped), else the raw curve
+    const fit = binned.length ? binned.map((p) => p[1]) : F;
+    let lo = Math.min(...fit), hi = Math.max(...fit);
+    const sBin = sim.sigma / Math.sqrt(n / BINS);
+    const m = Math.max((hi - lo) * 0.08, binned.length ? 2.5 * sBin : 0, 1e-7); lo -= m; hi += m;
+    const pad = 22;
+    const X = (v) => r.x + pad + (v - M[0]) / (M[n - 1] - M[0]) * (r.w - 2 * pad);
+    const Y = (v) => r.y + r.h - pad - (v - lo) / (hi - lo) * (r.h - 2 * pad);
+    clip(r, () => {
+      if (binned.length) {
+        // the true (noise-free) transit, for comparison
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.25; ctx.setLineDash([5, 4]); ctx.beginPath();
+        sim.model.forEach((f, i) => i ? ctx.lineTo(X(M[i]), Y(f)) : ctx.moveTo(X(M[i]), Y(f)));
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(111,179,255,0.35)';
+        for (let i = 0; i < n; i++) ctx.fillRect(X(M[i]) - 1, Y(F[i]) - 1, 2, 2);
+        ctx.strokeStyle = C.curve; ctx.lineWidth = 2.5; ctx.beginPath();
+        binned.forEach(([bm, bf], i) => i ? ctx.lineTo(X(bm), Y(bf)) : ctx.moveTo(X(bm), Y(bf)));
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = C.curve; ctx.lineWidth = 1.5; ctx.beginPath();
+        F.forEach((f, i) => i ? ctx.lineTo(X(M[i]), Y(f)) : ctx.moveTo(X(M[i]), Y(f)));
+        ctx.stroke();
+      }
+      // scale bar: a round number of ppm (or %) about a quarter of the panel's range
+      const want = (hi - lo) / 4, e = 10 ** Math.floor(Math.log10(want));
+      const bar = [5, 2, 1].map((k) => k * e).find((v) => v <= want) || e;
+      const bx = r.x + r.w - 14, by = r.y + r.h - pad;
+      const bh = bar / (hi - lo) * (r.h - 2 * pad);
+      ctx.strokeStyle = C.label; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(bx - 4, by); ctx.lineTo(bx, by); ctx.lineTo(bx, by - bh); ctx.lineTo(bx - 4, by - bh); ctx.stroke();
+      ctx.fillStyle = C.label; ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(bar >= 0.01 ? `${sig(bar * 100)}%` : `${sig(bar * 1e6)} ppm`, bx - 7, by - bh / 2);
+      ctx.textAlign = 'left';
+      const cx = X(sim.frames[frame].M);
+      ctx.strokeStyle = C.cursor; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(cx, r.y + r.h - 1); ctx.lineTo(cx, r.y + 0.015 * r.h); ctx.stroke();
+    });
+    const stack = ['kepler', 'tess'].includes(get.telescope()) && sim.n_transits > 1 ? ` · ${sim.n_transits} transits stacked` : '';
+    panel_label(r, `lightcurve${binned.length ? ' · dots: raw, line: binned, dashes: true' : ''}${stack} · drag to scrub`);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawSensor(); drawTransit(); drawTopdown(); drawCurve();
+    $('scrub').value = frame;
+  }
+
+  function loop(t) {
+    if (sim && playing) {
+      acc += (t - lastT) / 1000 * FPS * +$('speed').value;
+      const steps = Math.floor(acc);
+      if (steps > 0) { acc -= steps; frame = (frame + steps) % sim.frames.length; }
+    }
+    lastT = t;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- scrubbing ----------
+  function scrubTo(clientX) {
+    if (!sim) return;
+    const rect = cv.getBoundingClientRect(), x = (clientX - rect.left) / rect.width * W;
+    const r = P.curve, M = sim.curve_M;
+    const v = M[0] + (x - r.x - 22) / (r.w - 44) * (M[M.length - 1] - M[0]);
+    let best = 0;
+    sim.frames.forEach((f, i) => { if (Math.abs(f.M - v) < Math.abs(sim.frames[best].M - v)) best = i; });
+    frame = best;
+  }
+  let dragging = false;
+  const inCurve = (e) => {
+    const rect = cv.getBoundingClientRect(), y = (e.clientY - rect.top) / rect.height * H;
+    return y >= P.curve.y && y <= P.curve.y + P.curve.h;
+  };
+  cv.addEventListener('pointerdown', (e) => { if (inCurve(e)) { dragging = true; cv.setPointerCapture(e.pointerId); setPlaying(false); scrubTo(e.clientX); } });
+  cv.addEventListener('pointermove', (e) => { if (dragging) scrubTo(e.clientX); cv.style.cursor = inCurve(e) ? 'ew-resize' : 'default'; });
+  cv.addEventListener('pointerup', () => { dragging = false; });
+  $('scrub').addEventListener('input', () => { setPlaying(false); frame = +$('scrub').value; });
+
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'pause' : 'play'; }
+  $('play').addEventListener('click', () => setPlaying(!playing));
+
+  // ---------- video download ----------
+  $('record').addEventListener('click', () => {
+    if (!sim) return;
+    const type = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(cv.captureStream(FPS), { mimeType: type, videoBitsPerSecond: 8e6 });
+    const chunks = [];
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks, { type }));
+      a.download = `kepler.${type.startsWith('video/mp4') ? 'mp4' : 'webm'}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      $('record').disabled = false; $('record').textContent = 'download video';
+      for (const el of document.querySelectorAll('#controls input, #controls select, #controls button, #play, #scrub, #speed')) el.disabled = false;
+    };
+    // play exactly one loop at the chosen speed, with the controls locked
+    for (const el of document.querySelectorAll('#controls input, #controls select, #controls button, #play, #scrub, #speed')) el.disabled = true;
+    $('record').disabled = true; $('record').textContent = 'recording…';
+    frame = 0; acc = 0; setPlaying(true);
+    rec.start();
+    const total = sim.frames.length;
+    const watch = () => { if (frame >= total - 1 - Math.ceil(+$('speed').value)) { rec.stop(); } else requestAnimationFrame(watch); };
+    requestAnimationFrame(watch);
+  });
+
+  // ---------- events ----------
+  $('preset').addEventListener('change', () => { if ($('preset').value !== 'custom') { applyPreset($('preset').value); run(); } });
+  for (const id of ['sma', 'ecc', 'ape', 'inc', 'srad', 'prad', 'pixels', 'noise', 'mass', 'telescope']) {
+    $(id).addEventListener('input', () => {
+      if (id === 'inc') $('inc-num').value = $('inc').value;
+      $('preset').value = 'custom';
+      updateLabels();
+      runSoon();
+    });
+  }
+  $('inc-num').addEventListener('input', () => {
+    const v = Math.max(0, Math.min(90, +$('inc-num').value || 0));
+    $('inc').value = Math.min(10, v);
+    $('preset').value = 'custom';
+    runSoon();
+  });
+  $('reroll').addEventListener('click', () => { seed = Math.floor(Math.random() * 1e9); run(); });
+
+  resize();
+  window.addEventListener('resize', resize);
+  $('preset').value = 'earth';
+  applyPreset('earth');
+  startWorker();
+  requestAnimationFrame((t) => { lastT = t; loop(t); });
+  </script>
+</body>
+</html>
