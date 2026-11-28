@@ -1,6 +1,6 @@
 # tim.fish
 
-Tim Ewing's personal website: plain HTML, CSS, and a little vanilla JS. There are no frameworks and no build step, and the only third-party code is one vendored file (`js/vendor/js-yaml.min.js`). Every file is served exactly as it is in the repo.
+Tim Ewing's personal website: plain HTML, CSS, and a little vanilla JS. There are no frameworks and no build step, and all third-party code is vendored under `js/vendor/` (js-yaml and Pyodide), so nothing loads from a CDN. Every file is served exactly as it is in the repo.
 
 ## Layout
 
@@ -11,7 +11,7 @@ ai/index.html           AI usage notes: sitemap tree + a note per page. The page
                         the notes (<template id="notes">) are both in this file.
 welcome/index.html      Typewriter "console" intro; its script lives in a <template> on the page.
 projects/<name>/        One page per project (omnichrome, kepler, nh-convert, swri).
-                        swri/ is unlisted: still served, but not linked from the home page.
+                        swri/ is unlisted: still served, but not linked from home or /ai/.
 resume/                 Resume as data: master.yaml + variants/*.yaml, rendered by index.html.
                         Served live at /resume/ (there is no static PDF). See resume/README.md.
 404.html                Not-found page (GitHub Pages serves it automatically). Also redirects old URLs,
@@ -19,7 +19,8 @@ resume/                 Resume as data: master.yaml + variants/*.yaml, rendered 
 
 css/site.css            The only stylesheet. Colors are CSS variables at the top.
 js/typewriter.js        Drives the /welcome/ animation. Conventions are documented in the file header.
-js/vendor/              Vendored third-party JS (js-yaml, for the resume page).
+js/vendor/              Vendored third-party JS: js-yaml (resume page) and pyodide/ (Python-in-WebAssembly
+                        runtime for the /omni/ and /kepler/ playgrounds; see its README).
 
 assets/                 Static media: images/, videos/, and PDFs (papers).
 favicon.ico/.png

@@ -24,14 +24,9 @@
     .sitemap .dir { color: #666; padding: 0 0.25rem; } /* folder with no page of its own, e.g. projects/ */
     .sitemap a { text-decoration: none; padding: 0 0.25rem; border-radius: 4px; }
     .sitemap a, .sitemap a:visited { color: var(--text); }
-    .sitemap a.empty, .sitemap a.empty:visited { color: #888; }
+    .sitemap a.empty, .sitemap a.empty:visited { color: #888; } /* page with no note yet */
     .sitemap a:hover { color: var(--link); }
     .sitemap a[aria-current] { background: var(--card); color: var(--link); }
-    /* Filled-in pages get a green dot. */
-    .sitemap a.filled::after { content: " \25CF"; color: var(--link); font-size: 0.75em; }
-
-    .legend { color: #aaa; font-size: 0.8rem; margin: -0.75rem 0 1.5rem; }
-    .legend .dot { color: var(--link); }
 
     .note { min-height: 8rem; padding: 0 0 1rem; }
     .note h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
@@ -55,7 +50,6 @@
       <p>Where and how I used AI tools to build the pages on this site.</p>
 
       <nav class="sitemap" id="sitemap" aria-label="Sitemap"></nav>
-      <p class="legend"><span class="dot">&#9679;</span> has a note</p>
 
       <section class="note" id="note" aria-live="polite"></section>
     </article>
@@ -75,7 +69,6 @@
       { path: "/projects/kepler/",     title: "kepler.py" },
       { path: "/projects/nh-convert/", title: "nh_convert.sh" },
       { path: "/projects/omnichrome/", title: "omnichrome.py" },
-      { path: "/projects/swri/",       title: "Southwest Research Institute" },
       { path: "/resume/",              title: "Resume" },
       { path: "/welcome/",             title: "Welcome" }
     ];
@@ -90,38 +83,34 @@
     <section data-path="/">
       The site as a whole has gone through a few different iterations, each with highly varied amounts of AI usage. Originally, it was a fully hand-coded messy experiment on writing a little toy that replaced content and duplicated the functions of the header bar without ever fully reloading the page (which was almost certainly already a solved problem when I solved it many years ago).
       <br>
-      Most recently, I had Claude remove all of the weird code, boilerplating, template libraries (ugh, jekyll), et cetera, and replace the site with (nearly) dependency free, static, basic HTML+CSS+JS. Claude also did a grammar and spelling check for me, though an LLM was probably overkill there.
+      Most recently, I had Claude remove all of the weird code, boilerplating, template libraries (ugh, Jekyll), et cetera, and replace the site with (nearly) dependency free, static, basic HTML+CSS+JS. Claude also did a grammar and spelling check for me, though an LLM was probably overkill there.
     </section>
     <section data-path="/omni/">
-      <!-- Write the omnichrome playground note here, e.g. <p>...</p> -->
+      <code>omnichrome.py</code> was originally written before AI existed in any meaningful form, so it's as AI-free as it gets. The UI on the site and the cool pyodide webassembly stuff was written mostly by Claude. 
     </section>
 
     <section data-path="/kepler/">
-      <!-- Write the kepler playground note here, e.g. <p>...</p> -->
+      The original kepler code was written before AI was in common use. The UI was a quick 15-minute AI session; while I was in there, I let it fix a few minor bugs it found and had it add the comparison to actual space telescopes just because I was kinda curious.
     </section>
 
     <section data-path="/about/">
-      <!-- About -->
+      The about section was written mostly by hand. Claude did a spelling/grammar check and gave some content suggestions that, if I remember correctly, I disagreed with and mostly ignored.
     </section>
 
     <section data-path="/ai/">
-      <!-- AI usage notes (this page) -->
+      Claude wrote the bulk of the page itself (including the cute little file tree); the text in each of the sections was written by hand and proofread by Claude.
     </section>
 
     <section data-path="/projects/kepler/">
-      <!-- kepler.py -->
+      The original kepler code was written before AI was in common use. While I was adding the UI, I had Claude add a comparison to actual telescopes and planets since I thought that would be neat. It also found a few bugs while it was in there; not surprising since this was a quick project for extra credit in an astronomy class.
     </section>
 
     <section data-path="/projects/nh-convert/">
-      <!-- nh_convert.sh -->
+      This conversion code, the short blurb describing it, and the paper were written before AI was widespread.
     </section>
 
     <section data-path="/projects/omnichrome/">
-      <!-- omnichrome.py -->
-    </section>
-
-    <section data-path="/projects/swri/">
-      <!-- Southwest Research Institute -->
+      <code>omnichrome.py</code> was originally written before AI existed in any meaningful form, so it's as AI-free as it gets. The writeup is mostly hand-written too, although iirc I did let an agent do a grammar and spelling review, plus a readthrough looking at understandability. 
     </section>
 
     <section data-path="/resume/">
