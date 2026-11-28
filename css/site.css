@@ -104,8 +104,6 @@ h1, h2, h3 { line-height: 1.25; }
 
 /* ---------- project cards ---------- */
 
-.cards h2 { margin-top: 0; padding-bottom: 0.5em; color: var(--muted); font-size: 1rem; border-bottom: 1px solid var(--rule); }
-
 .card {
   background: var(--card);
   padding: 10px;
