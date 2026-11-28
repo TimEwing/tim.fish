@@ -1,7 +1,7 @@
 // Module worker (Pyodide 314+ refuses classic workers). Runs engine.py under Pyodide (CPython compiled to WebAssembly) off the main thread.
 // main -> worker: {type: 'run', params, input: Uint8Array | null}
 // worker -> main: status | ready | progress | done | error
-import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';
+import { loadPyodide } from '/js/vendor/pyodide/pyodide.mjs';
 
 let py;
 const ready = (async () => {

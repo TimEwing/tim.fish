@@ -1,7 +1,7 @@
 // Module worker (Pyodide 314+ refuses classic workers). Runs engine.py + geo.py under Pyodide.
 // main -> worker: {type: 'run', id, params}
 // worker -> main: status | ready | setup {id, data} | frame {id, i, img} | sensordone {id, seconds} | notransit {id, message} | error
-import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';
+import { loadPyodide } from '/js/vendor/pyodide/pyodide.mjs';
 
 let py, current = 0;
 
