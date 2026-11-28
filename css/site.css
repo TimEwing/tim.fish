@@ -7,6 +7,8 @@
   --link: #55ff55;
   --link-hover: #80ff80;
   --link-visited: #40bf40;
+  --emphasis: #ff3b5c;
+  --emphasis-hover: #ff6b84;
   --masthead-hover: #ccc5c9;
   --card: #3a0028;
   --console: #2c001e;
@@ -33,6 +35,10 @@ body {
 a { color: var(--link); }
 a:visited { color: var(--link-visited); }
 a:hover { color: var(--link-hover); }
+
+/* Emphasized link: for the one thing on a page a skimmer should click. Stays red when visited. */
+a.emphasis, a.emphasis:visited { color: var(--emphasis); font-weight: bold; }
+a.emphasis:hover { color: var(--emphasis-hover); text-shadow: 0 0 8px rgba(255, 59, 92, 0.6); }
 
 img, video, embed { max-width: 100%; }
 
