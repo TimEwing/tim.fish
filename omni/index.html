@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>omnichrome playground | tim.fish</title>
+  <meta name="description" content="Make images that use every color exactly once, right in your browser.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .app {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+    @media (max-width: 800px) { .app { grid-template-columns: minmax(0, 1fr); } }
+
+    .intro { grid-column: 1 / -1; }
+    .intro h1 { margin: 0 0 0.25rem; font-size: 2rem; }
+    .intro p { margin: 0; max-width: 70ch; }
+
+    .controls { display: flex; flex-direction: column; gap: 1rem; }
+    [hidden] { display: none !important; }
+    .controls fieldset {
+      min-width: 0; /* fieldsets default to min-content and overflow the column */
+      margin: 0;
+      padding: 0.75rem;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+    }
+    .controls legend { padding: 0 0.35rem; font-family: var(--mono); font-size: 0.85rem; color: #bbb; }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.65rem; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: flex; justify-content: space-between; font-size: 0.9rem; }
+    .field output { font-family: var(--mono); color: var(--link); }
+    .hint { font-size: 0.78rem; color: #aaa; line-height: 1.35; }
+    .row { display: flex; gap: 0.5rem; align-items: center; }
+    .row > * { flex: 1; min-width: 0; }
+
+    select, input[type=number], input[type=file], button {
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #221a1d;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 0.35rem 0.5rem;
+    }
+    input[type=file] { width: 100%; }
+    input[type=range] { width: 100%; accent-color: var(--link); }
+    input[type=color] { width: 100%; height: 2rem; padding: 0; border: 1px solid var(--rule); border-radius: 6px; background: none; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--link); color: var(--link); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button.primary { background: var(--link); color: #0b1a0b; border-color: var(--link); font-weight: bold; }
+    button.primary:hover:not(:disabled) { background: var(--link-hover); color: #0b1a0b; }
+    .small-btn { flex: 0 0 auto; }
+
+    .input-preview { display: none; gap: 0.5rem; align-items: center; }
+    .input-preview.on { display: flex; }
+    .input-preview canvas {
+      width: 96px; height: auto; flex: 0 0 auto;
+      image-rendering: pixelated;
+      border: 1px solid var(--rule); border-radius: 4px;
+    }
+
+    .stage { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+    .canvas-wrap {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 320px;
+      padding: 10px;
+      background: var(--card);
+      border-radius: 10px;
+    }
+    #out {
+      display: block;
+      max-width: 100%;
+      max-height: 75vh;
+      image-rendering: pixelated;
+      border-radius: 4px;
+    }
+
+    .progress { font-family: var(--mono); font-size: 0.85rem; }
+    .progress .label { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.3rem; }
+    .progress .label span:last-child { color: #aaa; white-space: nowrap; }
+    .bar { height: 8px; background: #2a2226; border-radius: 4px; overflow: hidden; }
+    .bar > div { height: 100%; width: 0; background: var(--link); transition: width 0.15s linear; }
+    .bar.indeterminate > div { width: 30%; animation: slide 1.1s ease-in-out infinite; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+    .steps { display: flex; gap: 0.35rem; margin-top: 0.4rem; }
+    .steps span { flex: 1; height: 3px; background: #2a2226; border-radius: 2px; }
+    .steps span.done { background: var(--link-visited); }
+    .steps span.active { background: var(--link); }
+    .error { color: #ff7a9c; }
+    .actions { display: flex; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="site-title" href="/">tim.fish</a>
+    <nav>
+      <a href="/about/">About</a>
+      <a href="/resume/">Resume</a>
+      <a href="https://github.com/TimEwing">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="app">
+    <section class="intro">
+      <h1>omnichrome playground<span class="blink">&#9608;</span></h1>
+      <p>every pixel gets a different color, and every color at the chosen bit depth is used exactly once.
+        this is the actual <a href="https://github.com/TimEwing/omni">omnichrome</a> python code, running in your browser
+        via webassembly. <a href="/projects/omnichrome/">how it works</a>.</p>
+    </section>
+
+    <form class="controls" id="controls" onsubmit="return false">
+      <fieldset>
+        <legend>size</legend>
+        <div class="field">
+          <label for="bits">bits per channel</label>
+          <select id="bits">
+            <option value="3">3 bit: 32×16, 512 colors</option>
+            <option value="4">4 bit: 64×64, 4,096 colors</option>
+            <option value="5" selected>5 bit: 256×128, 32,768 colors</option>
+            <option value="6">6 bit: 512×512, 262,144 colors</option>
+            <option value="7">7 bit: 2048×1024, 2,097,152 colors</option>
+          </select>
+          <span class="hint" id="bits-hint"></span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>input</legend>
+        <div class="field">
+          <label for="file">image (optional)</label>
+          <div class="row">
+            <input type="file" id="file" accept="image/*">
+            <button type="button" class="small-btn" id="clear-file" disabled>clear</button>
+          </div>
+        </div>
+        <div class="field" id="bg-field">
+          <label for="bg">blank canvas color</label>
+          <input type="color" id="bg" value="#000000">
+          <span class="hint">with no image, the canvas starts as one flat color.</span>
+        </div>
+        <div class="field" id="k-field" hidden>
+          <label for="k">reduce to colors <output id="k-out">3</output></label>
+          <input type="range" id="k" min="1" max="12" value="3">
+          <span class="hint">the algorithm handles only a few input colors, so the image gets posterized first.</span>
+        </div>
+        <div class="input-preview" id="input-preview">
+          <canvas id="input-canvas"></canvas>
+          <span class="hint" id="input-hint"></span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>settings</legend>
+        <div class="field">
+          <label for="ordering">fill order</label>
+          <select id="ordering"><option value="center">center out (circles)</option></select>
+        </div>
+        <div class="field">
+          <label for="by-color">input colors</label>
+          <select id="by-color">
+            <option value="">fill all at once</option>
+            <option value="dark">one at a time, darkest first</option>
+            <option value="light">one at a time, lightest first</option>
+          </select>
+          <span class="hint">one at a time fills each color region of the input before starting the next. does nothing on a blank canvas.</span>
+        </div>
+        <div class="field">
+          <label for="hue">hue weight <output id="hue-out">8</output></label>
+          <input type="range" id="hue" min="0" max="32" step="0.5" value="8">
+          <span class="hint">how much hue counts toward color distance, compared with saturation and value.</span>
+        </div>
+        <div class="field">
+          <label for="branches">tree branches <output id="branches-out">4</output></label>
+          <input type="range" id="branches" min="2" max="8" value="4">
+        </div>
+        <div class="field">
+          <label for="selfw">input pull <output id="selfw-out">1</output></label>
+          <input type="range" id="selfw" min="0" max="4" value="1">
+          <span class="hint">how much each pixel's input color counts against its neighbors.</span>
+        </div>
+        <div class="field">
+          <label for="seed">seed</label>
+          <div class="row">
+            <input type="number" id="seed" min="0" max="999999" value="1">
+            <button type="button" class="small-btn" id="dice" title="random seed">🎲</button>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="stage">
+      <div class="actions">
+        <button type="button" class="primary" id="go" disabled>generate</button>
+        <button type="button" id="stop" disabled>stop</button>
+        <button type="button" id="download" disabled>download png</button>
+      </div>
+      <div class="progress" aria-live="polite">
+        <div class="label"><span id="phase">loading python…</span><span id="timer"></span></div>
+        <div class="bar indeterminate" id="bar"><div></div></div>
+        <div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="canvas-wrap"><canvas id="out" width="256" height="128"></canvas></div>
+    </section>
+  </main>
+
+  <script>
+  const $ = (id) => document.getElementById(id);
+  const PHASES = ['building color cube', 'setting potentials', 'building color tree', 'placing colors'];
+  // Measured in desktop Chrome (WebAssembly runs ~2.3× slower than native Python)
+  const ESTIMATES = { 3: 'instant', 4: 'about a second', 5: 'about 10 seconds',
+    6: 'about a minute and a half', 7: 'probably 20+ minutes and a few gb of memory; here be dragons' };
+
+  const dims = (bits) => {
+    const e = 3 * bits;
+    return { levels: 2 ** bits, rows: 2 ** Math.floor(e / 2), cols: 2 ** (e - Math.floor(e / 2)) };
+  };
+
+  let worker, ready = false, running = false, srcImage = null, timerId = null, t0 = 0, lastRun = null;
+
+  // ---------- worker lifecycle ----------
+  function startWorker() {
+    ready = false;
+    worker = new Worker('worker.js', { type: 'module' });
+    worker.onmessage = (e) => handlers[e.data.type]?.(e.data);
+    worker.onerror = (e) => fail(e.message || 'worker crashed');
+  }
+
+  const handlers = {
+    status: (m) => setPhase(m.text, null),
+    ready: (m) => {
+      ready = true;
+      const sel = $('ordering'), cur = sel.value;
+      sel.innerHTML = '';
+      for (const [k, label] of m.orderings) sel.add(new Option(label, k, false, k === cur));
+      setPhase('ready', 0);
+      updateButtons();
+    },
+    progress: (m) => {
+      if (m.phase === 'done') return; // the 'done' message that follows carries the timing
+      if (m.phase !== curPhase) { curPhase = m.phase; phaseStart = performance.now(); }
+      const step = PHASES.indexOf(m.phase);
+      if (step >= 0) setSteps(step);
+      setPhase(m.phase, m.frac);
+      if (m.image) draw(m.image);
+      if (m.phase === 'placing colors' && m.frac > 0.02) {
+        const el = (performance.now() - phaseStart) / 1000;
+        eta = el / m.frac - el;
+      } else eta = null;
+    },
+    done: (m) => {
+      eta = null;
+      tick();
+      draw(m.image);
+      finish();
+      setSteps(4);
+      setPhase(`done in ${m.seconds.toFixed(1)}s`, 1);
+      $('download').disabled = false;
+    },
+    error: (m) => fail(m.message),
+  };
+  let curPhase = null, phaseStart = 0, eta = null;
+
+  function fail(msg) {
+    finish();
+    setPhase(msg, 0, true);
+  }
+
+  function finish() {
+    running = false;
+    clearInterval(timerId);
+    updateButtons();
+  }
+
+  // ---------- UI helpers ----------
+  function setPhase(text, frac, isError = false) {
+    $('phase').textContent = PHASES.includes(text) && frac != null ? `${text} ${(frac * 100).toFixed(0)}%` : text;
+    $('phase').className = isError ? 'error' : '';
+    if (isError) eta = null;
+    $('bar').classList.toggle('indeterminate', frac == null);
+    $('bar').firstElementChild.style.width = frac == null ? '' : `${frac * 100}%`;
+  }
+  function setSteps(active) {
+    [...$('steps').children].forEach((s, i) => s.className = i < active ? 'done' : i === active ? 'active' : '');
+  }
+  function tick() {
+    const s = (performance.now() - t0) / 1000;
+    $('timer').textContent = `${s.toFixed(1)}s` + (eta != null ? ` · ~${Math.ceil(eta)}s left` : '');
+  }
+  function updateButtons() {
+    $('go').disabled = !ready || running;
+    $('stop').disabled = !running;
+    $('go').textContent = ready ? 'generate' : 'loading…';
+  }
+
+  function draw(levelsArr) {
+    const { levels, rows, cols } = lastRun;
+    const c = $('out');
+    if (c.width !== cols || c.height !== rows) {
+      c.width = cols; c.height = rows;
+      c.style.width = `min(100%, ${(75 * cols / rows).toFixed(2)}vh)`; // scale up small images, keep aspect
+    }
+    const ctx = c.getContext('2d');
+    const im = ctx.createImageData(cols, rows);
+    const d = im.data, scale = 256 / levels;
+    for (let i = 0, j = 0; i < levelsArr.length; i += 3, j += 4) {
+      d[j] = levelsArr[i] * scale; d[j + 1] = levelsArr[i + 1] * scale; d[j + 2] = levelsArr[i + 2] * scale; d[j + 3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+  }
+
+  // ---------- input prep ----------
+  // Crop/scale the uploaded image to cover rows×cols, then posterize with k-means.
+  function prepareInput(levels, rows, cols) {
+    const q = (v) => Math.min(levels - 1, Math.floor(v * levels / 256));
+    const n = rows * cols, out = new Uint8Array(n * 3);
+    if (!srcImage) {
+      const hex = $('bg').value;
+      const rgb = [1, 3, 5].map((i) => q(parseInt(hex.slice(i, i + 2), 16)));
+      for (let p = 0; p < n; p++) out.set(rgb, p * 3);
+      return { input: out, colors: 1 };
+    }
+    const c = document.createElement('canvas');
+    c.width = cols; c.height = rows;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const s = Math.min(srcImage.width / cols, srcImage.height / rows);
+    const sw = cols * s, sh = rows * s;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(srcImage, (srcImage.width - sw) / 2, (srcImage.height - sh) / 2, sw, sh, 0, 0, cols, rows);
+    const px = ctx.getImageData(0, 0, cols, rows).data;
+
+    const centers = kmeans(px, n, +$('k').value);
+    const labels = new Uint8Array(n);
+    for (let p = 0; p < n; p++) labels[p] = nearest(centers, px[p * 4], px[p * 4 + 1], px[p * 4 + 2]);
+    const qc = centers.map((c) => c.map(q));
+    for (let p = 0; p < n; p++) out.set(qc[labels[p]], p * 3);
+    const colors = new Set(qc.map(String)).size;
+    return { input: out, colors };
+  }
+
+  function nearest(centers, r, g, b) {
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < centers.length; i++) {
+      const c = centers[i], d = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+
+  function kmeans(px, n, k) {
+    // Fit on a sample; seeded so the same image + k always gives the same palette
+    let s = 12345;
+    const rand = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const m = Math.min(n, 20000), pts = [];
+    for (let i = 0; i < m; i++) { const p = Math.floor(rand() * n) * 4; pts.push([px[p], px[p + 1], px[p + 2]]); }
+    // k-means++ init
+    const centers = [pts[Math.floor(rand() * m)].slice()];
+    while (centers.length < k) {
+      const d2 = pts.map((p) => { const c = centers[nearest(centers, ...p)]; return (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2 + (c[2] - p[2]) ** 2; });
+      const tot = d2.reduce((a, b) => a + b, 0);
+      if (tot === 0) break;
+      let r = rand() * tot, i = 0;
+      while ((r -= d2[i]) > 0 && i < m - 1) i++;
+      centers.push(pts[i].slice());
+    }
+    for (let it = 0; it < 20; it++) {
+      const sum = centers.map(() => [0, 0, 0, 0]);
+      for (const p of pts) { const a = sum[nearest(centers, ...p)]; a[0] += p[0]; a[1] += p[1]; a[2] += p[2]; a[3]++; }
+      centers.forEach((c, i) => { if (sum[i][3]) for (let j = 0; j < 3; j++) c[j] = sum[i][j] / sum[i][3]; });
+    }
+    return centers;
+  }
+
+  function refreshInputPreview() {
+    const { levels, rows, cols } = dims(+$('bits').value);
+    $('bits-hint').textContent = ESTIMATES[$('bits').value];
+    $('k-field').hidden = !srcImage;
+    $('bg-field').hidden = !!srcImage;
+    $('clear-file').disabled = !srcImage;
+    $('input-preview').classList.toggle('on', !!srcImage);
+    if (!srcImage) return;
+    const { input, colors } = prepareInput(levels, rows, cols);
+    const c = $('input-canvas');
+    c.width = cols; c.height = rows;
+    const ctx = c.getContext('2d'), im = ctx.createImageData(cols, rows), sc = 256 / levels;
+    for (let i = 0, j = 0; i < input.length; i += 3, j += 4) {
+      im.data[j] = input[i] * sc; im.data[j + 1] = input[i + 1] * sc; im.data[j + 2] = input[i + 2] * sc; im.data[j + 3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+    $('input-hint').textContent = `${colors} color${colors === 1 ? '' : 's'} after posterizing at ${$('bits').value} bit`;
+  }
+
+  // ---------- events ----------
+  for (const id of ['hue', 'branches', 'selfw', 'k']) {
+    $(id).addEventListener('input', () => { $(id + '-out').textContent = $(id).value; });
+  }
+  $('k').addEventListener('change', refreshInputPreview);
+  $('bits').addEventListener('change', refreshInputPreview);
+  $('dice').addEventListener('click', () => { $('seed').value = Math.floor(Math.random() * 1e6); });
+
+  $('file').addEventListener('change', async () => {
+    const f = $('file').files[0];
+    if (!f) return;
+    try {
+      srcImage = await createImageBitmap(f);
+    } catch {
+      srcImage = null;
+      setPhase("couldn't read that image", 0, true);
+    }
+    refreshInputPreview();
+  });
+  $('clear-file').addEventListener('click', () => {
+    srcImage = null;
+    $('file').value = '';
+    refreshInputPreview();
+  });
+
+  $('go').addEventListener('click', () => {
+    const bits = +$('bits').value;
+    const d = dims(bits);
+    if (bits === 7 && !confirm('7 bit takes a long time and a lot of memory, and might crash the tab. go anyway?')) return;
+    const { input } = prepareInput(d.levels, d.rows, d.cols);
+    lastRun = { ...d, bits, ordering: $('ordering').value, seed: +$('seed').value };
+    running = true;
+    curPhase = null; eta = null;
+    $('download').disabled = true;
+    setSteps(0);
+    updateButtons();
+    t0 = performance.now();
+    clearInterval(timerId);
+    timerId = setInterval(tick, 100);
+    worker.postMessage({
+      type: 'run',
+      input,
+      params: {
+        levels: d.levels, rows: d.rows, cols: d.cols,
+        ordering: lastRun.ordering,
+        hue_weight: +$('hue').value,
+        branches: +$('branches').value,
+        self_weight: +$('selfw').value,
+        seed: lastRun.seed,
+        by_input_color: $('by-color').value || null,
+      },
+    });
+  });
+
+  $('stop').addEventListener('click', () => {
+    // Python can't be interrupted from outside without special server headers; restart the worker instead.
+    worker.terminate();
+    finish();
+    setPhase('stopped, reloading python…', null);
+    startWorker();
+  });
+
+  $('download').addEventListener('click', () => {
+    const r = lastRun;
+    $('out').toBlob((blob) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `omnichrome_${r.bits}bit_${r.ordering}_seed${r.seed}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  });
+
+  refreshInputPreview();
+  startWorker();
+  </script>
+</body>
+</html>
