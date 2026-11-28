@@ -10,7 +10,16 @@
   <style>
     /* Masonry via CSS columns: photos flow top-to-bottom, then across. */
     .gallery { columns: 3 240px; column-gap: 10px; }
-    .gallery a { display: block; margin-bottom: 10px; break-inside: avoid; }
+    .gallery figure { position: relative; margin: 0 0 10px; break-inside: avoid; }
+    .gallery a { display: block; }
+    /* Captions sit over the bottom of the photo and only show on hover (or keyboard focus); the viewer always shows them. */
+    .gallery figcaption {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 1.5rem 0.6rem 0.5rem;
+      color: #fff; font-size: 0.85rem; line-height: 1.4; border-radius: 0 0 6px 6px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+      opacity: 0; transition: opacity 0.15s ease-in-out; pointer-events: none;
+    }
+    .gallery figure:hover figcaption, .gallery figure:focus-within figcaption { opacity: 1; }
     .gallery img { display: block; width: 100%; height: auto; border-radius: 6px; }
     .gallery a:hover img { outline: 2px solid var(--link); }
 
@@ -19,6 +28,18 @@
     .lightbox[open] { display: flex; align-items: center; justify-content: center; }
     .lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 6px; }
     .lightbox figure { margin: 0; text-align: center; }
+    .lightbox figcaption { margin-top: 0.5rem; color: #ccc; font-size: 0.95rem; }
+
+    /* ?edit mode: caption boxes under each photo, and a download button */
+    .caption-input {
+      display: block; width: 100%; margin-top: 0.3rem; padding: 0.3rem 0.4rem; resize: vertical;
+      font: inherit; font-size: 0.85rem; color: var(--text); background: #221a1d; border: 1px solid var(--rule); border-radius: 4px;
+    }
+    .caption-input:focus { outline: none; border-color: var(--link); }
+    .caption-download {
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 1; padding: 0.6rem 1rem;
+      font: inherit; font-weight: bold; color: var(--bg); background: var(--link); border: 0; border-radius: 6px; cursor: pointer;
+    }
     .lightbox button {
       position: absolute; padding: 0.4rem 0.8rem; font: inherit; font-size: 1.5rem; line-height: 1;
       color: var(--text); background: transparent; border: 0; cursor: pointer;
@@ -45,39 +66,38 @@
       <!-- TODO: intro -->
     </article>
 
-    <!-- Photos, newest first. Each links to the full-size copy; thumbnails live in thumbs/. -->
+    <!-- Photos, newest first. Each links to the full-size copy; thumbnails live in thumbs/.
+         Caption a photo with a <figcaption> after its link. To write captions visually, open this page
+         with ?edit, type under each photo, and hit "Download captions" for a text file listing them all. -->
     <div class="gallery" id="gallery">
-      <a href="/assets/images/vanity/img_9887.jpg"><img src="/assets/images/vanity/thumbs/img_9887.jpg" width="450" height="600" alt="Mirror selfie with a black cat perched on their shoulders" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_0631.jpg"><img src="/assets/images/vanity/thumbs/img_0631.jpg" width="600" height="600" alt="A crane lifting a basket of people above a sign reading HEAT at dusk" loading="lazy"></a>
-      <a href="/assets/images/vanity/news_chaotic_noise.jpg"><img src="/assets/images/vanity/thumbs/news_chaotic_noise.jpg" width="600" height="477" alt="News photo of Chaotic Noise Marching Corps performing with megaphones and power tools" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_0764.jpg"><img src="/assets/images/vanity/thumbs/img_0764.jpg" width="600" height="326" alt="A brass band on stage under blue lights" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_4957.jpg"><img src="/assets/images/vanity/thumbs/img_4957.jpg" width="450" height="600" alt="Sousaphone player in a white robe on the desert playa" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_0496.jpg"><img src="/assets/images/vanity/thumbs/img_0496.jpg" width="400" height="600" alt="Sousaphone player with a skull on the bell, playing outdoors" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_0204.jpg"><img src="/assets/images/vanity/thumbs/img_0204.jpg" width="450" height="600" alt="Sitting in the back of a camper van" loading="lazy"></a>
-      <a href="/assets/images/vanity/burn.jpg"><img src="/assets/images/vanity/thumbs/burn.jpg" width="338" height="600" alt="A huge fire at night in front of a crowd" loading="lazy"></a>
-      <a href="/assets/images/vanity/flir0000004.jpg"><img src="/assets/images/vanity/thumbs/flir0000004.jpg" width="240" height="320" alt="Thermal camera image of a cat walking along a ledge" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_9127.jpg"><img src="/assets/images/vanity/thumbs/img_9127.jpg" width="600" height="450" alt="Silhouette under a faint aurora above the treeline" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_2555.jpg"><img src="/assets/images/vanity/thumbs/img_2555.jpg" width="600" height="600" alt="Two scuba divers playing chess on the sea floor" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_2550.jpg"><img src="/assets/images/vanity/thumbs/img_2550.jpg" width="450" height="600" alt="Scuba diver moving a piece on an underwater chessboard" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_8986.jpg"><img src="/assets/images/vanity/thumbs/img_8986.jpg" width="387" height="387" alt="ASCII art in a terminal" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_8732.jpg"><img src="/assets/images/vanity/thumbs/img_8732.jpg" width="450" height="600" alt="Aurora over a beach at night" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_8705.jpg"><img src="/assets/images/vanity/thumbs/img_8705.jpg" width="450" height="600" alt="The sun through a solar filter, with sunspots" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_8686.jpg"><img src="/assets/images/vanity/thumbs/img_8686.jpg" width="450" height="600" alt="Thumbs up in a Mandalorian-style helmet and a NASA shirt" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_8629.jpg"><img src="/assets/images/vanity/thumbs/img_8629.jpg" width="277" height="600" alt="Total solar eclipse, the corona around the moon" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_8251.jpg"><img src="/assets/images/vanity/thumbs/img_8251.jpg" width="344" height="600" alt="Black and white photo of a brass band dancing outdoors" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_6682.jpg"><img src="/assets/images/vanity/thumbs/img_6682.jpg" width="600" height="450" alt="Kid in a blue wig and safety goggles in an arena" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_6596.jpg"><img src="/assets/images/vanity/thumbs/img_6596.jpg" width="600" height="465" alt="Instant photo of a mirror self-portrait with a film camera" loading="lazy"></a>
-      <a href="/assets/images/vanity/dive.jpg"><img src="/assets/images/vanity/thumbs/dive.jpg" width="600" height="450" alt="Scuba diver swimming in open blue water" loading="lazy"></a>
-      <a href="/assets/images/vanity/attachment.jpg"><img src="/assets/images/vanity/thumbs/attachment.jpg" width="338" height="600" alt="Holding a bowl on a porch at night" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_0641.jpg"><img src="/assets/images/vanity/thumbs/img_0641.jpg" width="600" height="400" alt="Sousaphone player walking through a dust storm" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_9573.jpg"><img src="/assets/images/vanity/thumbs/img_9573.jpg" width="402" height="600" alt="Sousaphone player with LED lights, sticking their tongue out" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_9725.jpg"><img src="/assets/images/vanity/thumbs/img_9725.jpg" width="450" height="600" alt="At a café table with coffee and pastries" loading="lazy"></a>
-      <a href="/assets/images/vanity/img_5538.jpg"><img src="/assets/images/vanity/thumbs/img_5538.jpg" width="277" height="600" alt="Screenshot of a video of a cheering crowd, one person circled in red" loading="lazy"></a>
+      <figure><a href="/assets/images/vanity/img_9887.jpg"><img src="/assets/images/vanity/thumbs/img_9887.jpg" width="450" height="600" alt="Mirror selfie with a black cat perched on their shoulders" loading="lazy"></a><figcaption>basil</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_0631.jpg"><img src="/assets/images/vanity/thumbs/img_0631.jpg" width="600" height="600" alt="A crane lifting a basket of people above a sign reading HEAT at dusk" loading="lazy"></a><figcaption>BRC DPW - Heavy Equipment and Transport</figcaption></figure>
+      <figure><a href="/assets/images/vanity/news_chaotic_noise.jpg"><img src="/assets/images/vanity/thumbs/news_chaotic_noise.jpg" width="600" height="477" alt="News photo of Chaotic Noise Marching Corps performing with megaphones and power tools" loading="lazy"></a><figcaption>CNMC</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_0764.jpg"><img src="/assets/images/vanity/thumbs/img_0764.jpg" width="600" height="326" alt="A brass band on stage under blue lights" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/img_0496.jpg"><img src="/assets/images/vanity/thumbs/img_0496.jpg" width="400" height="600" alt="Sousaphone player with a skull on the bell, playing outdoors" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/img_0204.jpg"><img src="/assets/images/vanity/thumbs/img_0204.jpg" width="450" height="600" alt="Sitting in the back of a camper van" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/burn.jpg"><img src="/assets/images/vanity/thumbs/burn.jpg" width="338" height="600" alt="A huge fire at night in front of a crowd" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/flir0000004.jpg"><img src="/assets/images/vanity/thumbs/flir0000004.jpg" width="240" height="320" alt="Thermal camera image of a cat walking along a ledge" loading="lazy"></a><figcaption>get detected, nerd</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_9127.jpg"><img src="/assets/images/vanity/thumbs/img_9127.jpg" width="600" height="450" alt="Silhouette under a faint aurora above the treeline" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/img_2550.jpg"><img src="/assets/images/vanity/thumbs/img_2550.jpg" width="450" height="600" alt="Scuba diver moving a piece on an underwater chessboard" loading="lazy"></a><figcaption>photo taken at the bottom of the red sea at the moment I blundered a bishop, throwing the game</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_8986.jpg"><img src="/assets/images/vanity/thumbs/img_8986.jpg" width="387" height="387" alt="ASCII art in a terminal" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/img_8732.jpg"><img src="/assets/images/vanity/thumbs/img_8732.jpg" width="450" height="600" alt="Aurora over a beach at night" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/img_8705.jpg"><img src="/assets/images/vanity/thumbs/img_8705.jpg" width="450" height="600" alt="The sun through a solar filter, with sunspots" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/img_8686.jpg"><img src="/assets/images/vanity/thumbs/img_8686.jpg" width="450" height="600" alt="Thumbs up in a Mandalorian-style helmet and a NASA shirt" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/img_8629.jpg"><img src="/assets/images/vanity/thumbs/img_8629.jpg" width="277" height="600" alt="Total solar eclipse, the corona around the moon" loading="lazy"></a><figcaption>taken through my telescope! unlike auroras, eclipses look infinitely cooler in person</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_8251.jpg"><img src="/assets/images/vanity/thumbs/img_8251.jpg" width="344" height="600" alt="Black and white photo of a brass band dancing outdoors" loading="lazy"></a></figure>
+      <figure><a href="/assets/images/vanity/img_6682.jpg"><img src="/assets/images/vanity/thumbs/img_6682.jpg" width="600" height="450" alt="Kid in a blue wig and safety goggles in an arena" loading="lazy"></a><figcaption>I had so much robotics team spirit</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_6596.jpg"><img src="/assets/images/vanity/thumbs/img_6596.jpg" width="600" height="465" alt="Instant photo of a mirror self-portrait with a film camera" loading="lazy"></a><figcaption>taken on a removable lens SLR Polaroid as part of a (failed) project to capture the solar eclipse through a telescope on instant film</figcaption></figure>
+      <figure><a href="/assets/images/vanity/dive.jpg"><img src="/assets/images/vanity/thumbs/dive.jpg" width="600" height="450" alt="Scuba diver swimming in open blue water" loading="lazy"></a><figcaption>blub blub</figcaption></figure>
+      <figure><a href="/assets/images/vanity/attachment.jpg"><img src="/assets/images/vanity/thumbs/attachment.jpg" width="338" height="600" alt="Holding a bowl on a porch at night" loading="lazy"></a><figcaption>normal coffee cup</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_0641.jpg"><img src="/assets/images/vanity/thumbs/img_0641.jpg" width="600" height="400" alt="Sousaphone player walking through a dust storm" loading="lazy"></a><figcaption>dusty</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_9725.jpg"><img src="/assets/images/vanity/thumbs/img_9725.jpg" width="450" height="600" alt="At a café table with coffee and pastries" loading="lazy"></a><figcaption>Portugal!</figcaption></figure>
+      <figure><a href="/assets/images/vanity/img_5538.jpg"><img src="/assets/images/vanity/thumbs/img_5538.jpg" width="277" height="600" alt="Screenshot of a video of a cheering crowd, one person circled in red" loading="lazy"></a><figcaption>first starship launch, I think</figcaption></figure>
     </div>
   </main>
 
   <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
-    <figure><img alt=""></figure>
+    <figure><img alt=""><figcaption></figcaption></figure>
     <button type="button" class="prev" aria-label="Previous photo">&larr;</button>
     <button type="button" class="next" aria-label="Next photo">&rarr;</button>
     <button type="button" class="close" aria-label="Close" autofocus>&times;</button>
@@ -86,20 +106,30 @@
   <script>
     // Click a photo to view it large. Arrow keys / buttons step through, Esc or a click outside closes.
     (function () {
-      var links = Array.prototype.slice.call(document.querySelectorAll("#gallery a"));
+      var figures = Array.prototype.slice.call(document.querySelectorAll("#gallery figure"));
       var box = document.getElementById("lightbox");
       var img = box.querySelector("img");
+      var caption = box.querySelector("figcaption");
       var current = 0;
 
-      function show(i) {
-        current = (i + links.length) % links.length;
-        var thumb = links[current].querySelector("img");
-        img.src = links[current].href;
-        img.alt = thumb.alt;
+      function captionOf(fig) {
+        var input = fig.querySelector(".caption-input");
+        if (input) return input.value.trim();
+        var cap = fig.querySelector("figcaption");
+        return cap ? cap.textContent.trim() : "";
       }
 
-      links.forEach(function (a, i) {
-        a.addEventListener("click", function (e) {
+      function show(i) {
+        current = (i + figures.length) % figures.length;
+        var link = figures[current].querySelector("a");
+        img.src = link.href;
+        img.alt = link.querySelector("img").alt;
+        caption.textContent = captionOf(figures[current]);
+        caption.hidden = !caption.textContent;
+      }
+
+      figures.forEach(function (fig, i) {
+        fig.querySelector("a").addEventListener("click", function (e) {
           e.preventDefault();
           show(i);
           box.showModal();
@@ -113,6 +143,50 @@
         if (e.key === "ArrowLeft") show(current - 1);
         if (e.key === "ArrowRight") show(current + 1);
       });
+
+      // ?edit: a caption box under each photo (prefilled with its current caption), and a button that
+      // downloads every caption as a plain-text file to hand to an LLM to put back into this page.
+      if (!new URLSearchParams(location.search).has("edit")) return;
+
+      function nameOf(fig) {
+        return fig.querySelector("a").getAttribute("href").split("/").pop().replace(/\.jpg$/, "");
+      }
+
+      figures.forEach(function (fig) {
+        var input = document.createElement("textarea");
+        input.className = "caption-input";
+        input.rows = 2;
+        input.placeholder = "caption for " + nameOf(fig);
+        input.value = captionOf(fig);
+        var cap = fig.querySelector("figcaption");
+        if (cap) cap.hidden = true;
+        fig.appendChild(input);
+      });
+
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "caption-download";
+      button.textContent = "Download captions";
+      button.addEventListener("click", function () {
+        var lines = [
+          "Captions for the photos on projects/vanity/index.html (tim.fish).",
+          "Each line is <photo name>: <caption>. The photo name is the file name in the photo's link,",
+          "e.g. img_8732 is the <figure> whose link is /assets/images/vanity/img_8732.jpg.",
+          "Put each caption in a <figcaption> after that photo's link (HTML-escape it). If a caption is",
+          "blank, remove that photo's <figcaption>. Change nothing else.",
+          ""
+        ];
+        figures.forEach(function (fig) {
+          lines.push(nameOf(fig) + ": " + captionOf(fig).replace(/\s+/g, " "));
+        });
+        var blob = new Blob([lines.join("\n") + "\n"], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "vanity-captions.txt";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      document.body.appendChild(button);
     })();
   </script>
 </body>
