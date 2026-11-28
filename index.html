@@ -9,8 +9,11 @@
   <link rel="stylesheet" href="/css/site.css">
   <script>
     // First visit to the home page in a session plays the /welcome/ intro.
+    // Arriving from another page on this site (e.g. a link on /welcome/) never redirects,
+    // in case sessionStorage didn't persist.
     try {
-      if (!sessionStorage.getItem("welcomePlayed")) {
+      var internal = document.referrer && new URL(document.referrer).origin === location.origin;
+      if (!internal && !sessionStorage.getItem("welcomePlayed")) {
         sessionStorage.setItem("welcomePlayed", "1");
         location.replace("/welcome/");
       }
