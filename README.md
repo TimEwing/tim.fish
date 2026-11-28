@@ -9,6 +9,7 @@ index.html              Home: profile + project cards. Sends first-time visitors
 about/index.html        About / contact page.
 welcome/index.html      Typewriter "console" intro; its script lives in a <template> on the page.
 projects/<name>/        One page per project (omnichrome, kepler, nh-convert, swri).
+                        swri/ is unlisted: still served, but not linked from the home page.
 resume/                 Resume as data: master.yaml + variants/*.yaml, rendered by index.html.
                         Served live at /resume/ (there is no static PDF). See resume/README.md.
 404.html                Not-found page (GitHub Pages serves it automatically). Also redirects old URLs,
