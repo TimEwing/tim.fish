@@ -14,6 +14,9 @@ projects/<name>/        One page per project (vanity, livecoding, omnichrome, ke
                         swri/ is unlisted: still served, but not linked from home or /ai/.
 resume/                 Resume as data: master.yaml + variants/*.yaml, rendered by index.html.
                         Served live at /resume/ (there is no static PDF). See resume/README.md.
+server/index.html       Live status of the pandaemonium-alpha server: project map + attack tracking. All data comes
+                        from https://mcp.tim.fish/status.json, built every 10 min by /opt/fleet/collect.py on the
+                        server (the map's nodes and edges are defined there, not here).
 404.html                Not-found page (GitHub Pages serves it automatically). Also redirects old URLs,
                         like the retired /assets/resume_tim_ewing.pdf, to their new homes.
 

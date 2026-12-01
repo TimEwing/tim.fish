@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>server | tim.fish</title>
+  <meta name="description" content="Live map of the projects on pandaemonium-alpha, how they connect, and who is trying to break in.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="site-title" href="/">tim.fish</a>
+    <nav>
+      <a href="/ai/">AI Usage</a>
+      <a href="/about/">About</a>
+    </nav>
+  </header>
+
+  <main class="page server">
+    <article>
+      <h1>pandaemonium-alpha<span class="blink">&#9608;</span></h1>
+      <p>The DigitalOcean box behind <a href="https://where.tim.fish/">where.tim.fish</a>,
+        <a href="https://unhost.tim.fish/">unhost.tim.fish</a>, and a resident AI named panda.
+        Everything below is live: the server rebuilds <a href="https://mcp.tim.fish/status.json">status.json</a>
+        every ten minutes and this page draws it.</p>
+      <p class="host-facts" id="host-facts">Loading&hellip;</p>
+
+      <h2>Map</h2>
+      <ul class="status-legend" id="status-legend"></ul>
+      <div class="map-wrap">
+        <svg id="map" viewBox="0 0 1000 620" role="img" aria-label="Map of projects on the server and how they connect"></svg>
+      </div>
+      <div class="node-detail" id="node-detail" aria-live="polite">
+        <p class="muted">Hover or tap a box to see its details and light up its connections.</p>
+      </div>
+      <div id="unmapped"></div>
+
+      <h2>Who's knocking</h2>
+      <p>Requests that no real visitor makes (hunting for <code>.env</code> files, WordPress logins on a site with no
+        WordPress, router exploits, attempts to use the box as an open proxy) and failed SSH logins. Repeat
+        offenders get banned automatically by fail2ban.</p>
+      <div class="tiles" id="tiles"></div>
+
+      <h3>Web exploit probes per day</h3>
+      <p class="muted small">Dashes along the baseline mark days from before the web logs were kept.</p>
+      <ul class="chart-legend" id="web-legend"></ul>
+      <div class="chart" id="web-chart"></div>
+
+      <h3>Failed SSH logins per day</h3>
+      <div class="chart" id="ssh-chart"></div>
+
+      <details class="table-view">
+        <summary>Daily numbers as a table</summary>
+        <div id="daily-table"></div>
+      </details>
+
+      <div class="two-col">
+        <section>
+          <h3>Loudest sources, last 7 days</h3>
+          <div id="offenders"></div>
+        </section>
+        <section>
+          <h3>Usernames tried over SSH</h3>
+          <div id="usernames"></div>
+        </section>
+      </div>
+
+      <h3>Most recent probes</h3>
+      <div class="recent" id="recent"></div>
+      <p class="muted small">IPs are the sources of hostile traffic as logged by the server. Most belong to compromised
+        machines or rented scanners, not the people running them.</p>
+
+      <h2>Hardening</h2>
+      <p id="sweep">Loading&hellip;</p>
+    </article>
+  </main>
+
+  <div class="viz-tooltip" id="tooltip" role="status" hidden></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var SRC = "https://mcp.tim.fish/status.json";
+    var SVGNS = "http://www.w3.org/2000/svg";
+    // Categorical slots, validated against the page background (#141010) for CVD separation and 3:1 contrast.
+    var SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef"];
+    var STATUS = {
+      online:   { label: "online",                    icon: "●", color: "#0aac23" },
+      degraded: { label: "degraded",                  icon: "◐", color: "#fbb315" },
+      offline:  { label: "offline",                   icon: "○", color: "#dc3c3d" },
+      dark:     { label: "running, not routed",       icon: "◌", color: "#9c9396" },
+      archived: { label: "archived",                  icon: "▣", color: "#6f676b" },
+      external: { label: "outside the server",        icon: "◇", color: "#9c9396" }
+    };
+
+    function el(tag, attrs, text) {
+      var e = document.createElement(tag);
+      for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function svg(tag, attrs, text) {
+      var e = document.createElementNS(SVGNS, tag);
+      for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function fmt(n) { return n == null ? "–" : Number(n).toLocaleString("en-US"); }
+    function ago(iso) {
+      var s = (Date.now() - new Date(iso).getTime()) / 1000;
+      if (s < 90) return "just now";
+      if (s < 5400) return Math.round(s / 60) + " min ago";
+      if (s < 129600) return Math.round(s / 3600) + " h ago";
+      return Math.round(s / 86400) + " days ago";
+    }
+    function sum(obj) { var t = 0; for (var k in obj) t += obj[k]; return t; }
+
+    // ---------- tooltip ----------
+    var tip = document.getElementById("tooltip");
+    function showTip(evt, rows) {
+      tip.textContent = "";
+      rows.forEach(function (r) {
+        var line = el("div", { "class": r.title ? "tip-title" : "tip-row" });
+        if (r.color) line.appendChild(el("span", { "class": "key", style: "background:" + r.color }));
+        if (r.value != null) line.appendChild(el("strong", null, r.value));
+        line.appendChild(document.createTextNode((r.value != null ? " " : "") + r.text));
+        tip.appendChild(line);
+      });
+      tip.hidden = false;
+      var x = evt.clientX + 14, y = evt.clientY + 14, w = tip.offsetWidth, h = tip.offsetHeight;
+      if (x + w > window.innerWidth - 8) x = evt.clientX - w - 14;
+      if (y + h > window.innerHeight - 8) y = evt.clientY - h - 14;
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+    function hideTip() { tip.hidden = true; }
+
+    // ---------- header ----------
+    function renderHost(d) {
+      var h = d.host, p = document.getElementById("host-facts");
+      p.textContent = "Updated " + ago(d.generated) + " · up " + h.uptime_days + " days · load " +
+        h.load[0].toFixed(2) + " · disk " + h.disk_used_pct + "% full";
+    }
+
+    // ---------- map ----------
+    function detailLines(n) {
+      var d = n.detail || {}, out = [];
+      (d.units || []).forEach(function (u) {
+        var since = u.since ? " since " + u.since.replace(/^\w+ /, "").replace(/ UTC$/, " UTC") : "";
+        out.push(u.unit + ": " + u.active + (u.sub && u.sub !== u.active ? " (" + u.sub + ")" : "") + since);
+      });
+      if (d.http) out.push("HTTP " + (d.http.code || "no answer") + (d.http.ms != null ? " in " + d.http.ms + " ms" : ""));
+      if (d.cert_days_left != null) out.push("TLS certificate: " + d.cert_days_left + " days left");
+      if (d.points != null) out.push(fmt(d.points) + " points stored");
+      if (d.last_ping_hours != null) out.push("last location ping " + d.last_ping_hours + " h ago");
+      if (d.last_commit) out.push("last commit " + d.last_commit.slice(0, 10));
+      if (d.sync_hours_ago != null) out.push("last upstream sync " + d.sync_hours_ago + " h ago");
+      if (d.last_memory) out.push("last memory written " + d.last_memory);
+      return out;
+    }
+
+    function showNode(n) {
+      var box = document.getElementById("node-detail"), st = STATUS[n.status] || STATUS.external;
+      box.textContent = "";
+      var h = el("h3");
+      h.appendChild(el("span", { "class": "status-icon", style: "color:" + st.color }, st.icon + " "));
+      h.appendChild(document.createTextNode(n.label));
+      box.appendChild(h);
+      box.appendChild(el("p", { "class": "muted" }, st.label));
+      if (n.desc) box.appendChild(el("p", null, n.desc));
+      var lines = detailLines(n);
+      if (lines.length) {
+        var ul = el("ul", { "class": "detail-list" });
+        lines.forEach(function (l) { ul.appendChild(el("li", null, l)); });
+        box.appendChild(ul);
+      }
+    }
+
+    function renderMap(d) {
+      var map = document.getElementById("map"), byId = {};
+      d.nodes.forEach(function (n) { byId[n.id] = n; });
+
+      var legend = document.getElementById("status-legend");
+      ["online", "degraded", "offline", "dark", "archived", "external"].forEach(function (k) {
+        var li = el("li");
+        li.appendChild(el("span", { "class": "status-icon", style: "color:" + STATUS[k].color }, STATUS[k].icon));
+        li.appendChild(document.createTextNode(" " + STATUS[k].label));
+        legend.appendChild(li);
+      });
+
+      var gEdges = svg("g", { "class": "edges" }), gNodes = svg("g", { "class": "nodes" });
+      map.appendChild(gEdges);
+      map.appendChild(gNodes);
+
+      var edgeEls = [];
+      d.edges.forEach(function (e) {
+        var a = byId[e[0]], b = byId[e[1]];
+        if (!a || !b) return;
+        var line = svg("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, "class": "edge" });
+        gEdges.appendChild(line);
+        var lbl = null;
+        if (e[2]) {
+          lbl = svg("text", { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 4, "class": "edge-label" }, e[2]);
+          gEdges.appendChild(lbl);
+        }
+        edgeEls.push({ a: e[0], b: e[1], line: line, label: lbl });
+      });
+
+      d.nodes.forEach(function (n) {
+        var st = STATUS[n.status] || STATUS.external;
+        var w = Math.max(96, n.label.length * 7.6 + 34), h = 30;
+        var g = svg("g", {
+          "class": "node node-" + n.group + " status-" + n.status, tabindex: "0", role: "button",
+          transform: "translate(" + (n.x - w / 2) + "," + (n.y - h / 2) + ")",
+          "aria-label": n.label + ": " + st.label
+        });
+        g.appendChild(svg("rect", { width: w, height: h, rx: 6 }));
+        g.appendChild(svg("text", { x: 11, y: 20, "class": "node-icon", fill: st.color }, st.icon));
+        g.appendChild(svg("text", { x: 25, y: 20, "class": "node-label" }, n.label));
+        function focus() {
+          showNode(n);
+          map.classList.add("focusing");
+          edgeEls.forEach(function (e) {
+            var on = e.a === n.id || e.b === n.id;
+            e.line.classList.toggle("hot", on);
+            if (e.label) e.label.classList.toggle("hot", on);
+          });
+        }
+        function blur() {
+          map.classList.remove("focusing");
+          edgeEls.forEach(function (e) {
+            e.line.classList.remove("hot");
+            if (e.label) e.label.classList.remove("hot");
+          });
+        }
+        g.addEventListener("pointerenter", focus);
+        g.addEventListener("focus", focus);
+        g.addEventListener("click", focus);
+        g.addEventListener("pointerleave", blur);
+        g.addEventListener("blur", blur);
+        gNodes.appendChild(g);
+      });
+
+      if (d.unmapped && d.unmapped.length) {
+        var box = document.getElementById("unmapped");
+        box.appendChild(el("p", null, "Found on the server but not on the map yet: " +
+          d.unmapped.map(function (u) { return u.kind + " " + u.name; }).join(", ")));
+      }
+    }
+
+    // ---------- charts ----------
+    function niceMax(v) {
+      if (v <= 0) return 4;
+      var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+      return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+    }
+
+    // series: [{key, label, color}], rows: [{day, values: {key: n}}]
+    function barChart(container, rows, series, unit) {
+      var W = 900, H = 230, L = 46, R = 8, T = 10, B = 26;
+      var totals = rows.map(function (r) { return series.reduce(function (t, s) { return t + (r.values[s.key] || 0); }, 0); });
+      var max = niceMax(Math.max.apply(null, totals.concat([1])));
+      var cw = (W - L - R) / rows.length, bw = Math.max(3, Math.min(22, cw * 0.66));
+      var y = function (v) { return T + (H - T - B) * (1 - v / max); };
+      var root = svg("svg", { viewBox: "0 0 " + W + " " + H, "class": "bars", role: "img",
+        "aria-label": unit + " per day for the last " + rows.length + " days" });
+
+      for (var i = 0; i <= 4; i++) {
+        var v = max * i / 4, yy = y(v);
+        root.appendChild(svg("line", { x1: L, x2: W - R, y1: yy, y2: yy, "class": i ? "grid" : "baseline" }));
+        root.appendChild(svg("text", { x: L - 6, y: yy + 4, "class": "axis-label", "text-anchor": "end" }, fmt(v)));
+      }
+      rows.forEach(function (r, i) {
+        var cx = L + cw * i + cw / 2, base = y(0), g = svg("g");
+        if (r.missing) {
+          g.appendChild(svg("line", { x1: cx - bw / 2, x2: cx + bw / 2, y1: y(0) - 3, y2: y(0) - 3, "class": "nodata" }));
+        }
+        series.forEach(function (s) {
+          var v = r.values[s.key] || 0;
+          if (!v) return;
+          var hgt = y(0) - y(v);
+          var segTop = base - hgt;
+          g.appendChild(svg("rect", { x: cx - bw / 2, y: segTop + (hgt > 3 ? 1 : 0), width: bw,
+            height: Math.max(1, hgt - (hgt > 3 ? 2 : 0)), rx: Math.min(2, bw / 4), fill: s.color }));
+          base = segTop;
+        });
+        var hit = svg("rect", { x: L + cw * i, y: T, width: cw, height: H - T - B, "class": "hit" });
+        hit.addEventListener("pointermove", function (evt) {
+          var rowsOut = [{ title: true, text: r.day }];
+          if (r.missing) { showTip(evt, rowsOut.concat([{ text: "no logs kept for this day" }])); return; }
+          if (series.length > 1) rowsOut.push({ value: fmt(totals[i]), text: "total" });
+          series.slice().reverse().forEach(function (s) {
+            if (r.values[s.key]) rowsOut.push({ color: s.color, value: fmt(r.values[s.key]), text: s.label });
+          });
+          if (series.length === 1 && !r.values[series[0].key]) rowsOut.push({ value: "0", text: series[0].label });
+          showTip(evt, rowsOut);
+        });
+        hit.addEventListener("pointerleave", hideTip);
+        g.appendChild(hit);
+        root.appendChild(g);
+        var step = Math.ceil(rows.length / 8);
+        if (i % step === 0 || (i === rows.length - 1 && i % step > step / 2)) {
+          root.appendChild(svg("text", { x: cx, y: H - 8, "class": "axis-label", "text-anchor": "middle" },
+            r.day.slice(5)));
+        }
+      });
+      container.textContent = "";
+      container.appendChild(root);
+    }
+
+    function lastNDays(daily, n) {
+      var byDay = {}, out = [];
+      daily.forEach(function (r) { byDay[r.day] = r; });
+      var today = new Date();
+      for (var i = n - 1; i >= 0; i--) {
+        var dt = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i));
+        var key = dt.toISOString().slice(0, 10);
+        out.push(byDay[key] || { day: key, web: null, ssh: 0, bans: 0, missing: true });
+      }
+      return out;
+    }
+
+    function table(headers, rows, cls) {
+      var t = el("table", { "class": cls || "" }), tr = el("tr");
+      headers.forEach(function (h) { tr.appendChild(el("th", null, h)); });
+      var thead = el("thead");
+      thead.appendChild(tr);
+      t.appendChild(thead);
+      var tb = el("tbody");
+      rows.forEach(function (r) {
+        var row = el("tr");
+        r.forEach(function (c, i) { row.appendChild(el("td", typeof c === "number" ? { "class": "num" } : null,
+          typeof c === "number" ? fmt(c) : c)); });
+        tb.appendChild(row);
+      });
+      t.appendChild(tb);
+      return t;
+    }
+
+    function renderSecurity(d) {
+      var s = d.security, cats = s.categories, catLabel = {};
+      var series = cats.map(function (c, i) { catLabel[c.key] = c.label; return { key: c.key, label: c.label, color: SERIES[i] }; });
+      var days = lastNDays(s.daily, 30);
+
+      // today is partial, so tiles use yesterday (a full UTC day) and 7-day totals
+      var week = days.slice(-7), yesterday = days[days.length - 2];
+      var webWeek = week.reduce(function (t, r) { return t + sum(r.web || {}); }, 0);
+      var sshWeek = week.reduce(function (t, r) { return t + (r.ssh || 0); }, 0);
+      var bansWeek = week.reduce(function (t, r) { return t + (r.bans || 0); }, 0);
+      var bannedNow = sum(s.banned_now || {});
+      var tiles = document.getElementById("tiles");
+      [
+        [fmt(sum(yesterday.web || {})), "web probes yesterday"],
+        [fmt(yesterday.ssh), "failed SSH logins yesterday"],
+        [fmt(webWeek + sshWeek), "hostile requests, last 7 days"],
+        [fmt(bannedNow), "IPs banned right now (" + fmt(bansWeek) + (bansWeek === 1 ? " ban" : " bans") + " this week)"]
+      ].forEach(function (t) {
+        var div = el("div", { "class": "tile" });
+        div.appendChild(el("strong", null, t[0]));
+        div.appendChild(el("span", null, t[1]));
+        tiles.appendChild(div);
+      });
+
+      var legend = document.getElementById("web-legend");
+      series.forEach(function (sr) {
+        var li = el("li");
+        li.appendChild(el("span", { "class": "key", style: "background:" + sr.color }));
+        li.appendChild(document.createTextNode(sr.label));
+        legend.appendChild(li);
+      });
+
+      barChart(document.getElementById("web-chart"),
+        days.map(function (r) { return { day: r.day, values: r.web || {}, missing: !r.web }; }), series,
+        "Web exploit probes");
+      barChart(document.getElementById("ssh-chart"),
+        days.map(function (r) { return { day: r.day, values: { ssh: r.ssh || 0 }, missing: !!r.missing }; }),
+        [{ key: "ssh", label: "failed logins", color: "#a39a9f" }], "Failed SSH logins");
+
+      document.getElementById("daily-table").appendChild(table(
+        ["day"].concat(cats.map(function (c) { return c.label; }), ["SSH failures", "bans"]),
+        days.slice().reverse().map(function (r) {
+          return [r.day].concat(cats.map(function (c) { return r.web ? r.web[c.key] || 0 : "\u2013"; }),
+            [r.missing ? "\u2013" : r.ssh || 0, r.missing ? "\u2013" : r.bans || 0]);
+        }), "data-table"));
+
+      document.getElementById("offenders").appendChild(table(["IP", "requests", "mostly", "last seen"],
+        s.top_offenders.map(function (o) {
+          return [o.ip, o.hits, o.top_category === "ssh" ? "SSH brute force" : catLabel[o.top_category] || o.top_category,
+            ago(o.last_seen)];
+        }), "data-table"));
+
+      document.getElementById("usernames").appendChild(table(["username", "attempts"],
+        s.ssh_usernames.map(function (u) { return [u[0], u[1]]; }), "data-table"));
+
+      var recent = document.getElementById("recent");
+      s.recent.slice(0, 25).forEach(function (r) {
+        var row = el("div", { "class": "recent-row" });
+        row.appendChild(el("span", { "class": "when" }, r.ts.slice(5, 16).replace("T", " ")));
+        row.appendChild(el("span", { "class": "who" }, r.ip));
+        var c = el("span", { "class": "what" });
+        var idx = cats.findIndex(function (x) { return x.key === r.category; });
+        c.appendChild(el("span", { "class": "key", style: "background:" + SERIES[idx] }));
+        c.appendChild(document.createTextNode(catLabel[r.category]));
+        row.appendChild(c);
+        row.appendChild(el("code", { "class": "req" }, r.request));
+        recent.appendChild(row);
+      });
+    }
+
+    function renderSweep(d) {
+      var p = document.getElementById("sweep"), sw = d.sweep || {};
+      if (!sw.last_run) {
+        p.textContent = "A scheduled sweep checks newly announced vulnerabilities against this server and patches what it can. It hasn't reported in yet.";
+        return;
+      }
+      p.textContent = "Last vulnerability sweep " + ago(sw.last_run) + (sw.note ? ": " + sw.note : ".");
+    }
+
+    fetch(SRC, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        renderHost(d);
+        renderMap(d);
+        renderSecurity(d);
+        renderSweep(d);
+      })
+      .catch(function (err) {
+        document.getElementById("host-facts").textContent =
+          "Couldn't reach the server (" + err.message + "). It might be down, which would be its own kind of status report.";
+      });
+  })();
+  </script>
+</body>
+</html>
