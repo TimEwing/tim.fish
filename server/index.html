@@ -73,6 +73,7 @@
 
       <h2>Hardening</h2>
       <p id="sweep">Loading&hellip;</p>
+      <ul class="changelog" id="changelog"></ul>
     </article>
   </main>
 
@@ -415,7 +416,15 @@
         p.textContent = "A scheduled sweep checks newly announced vulnerabilities against this server and patches what it can. It hasn't reported in yet.";
         return;
       }
-      p.textContent = "Last vulnerability sweep " + ago(sw.last_run) + (sw.note ? ": " + sw.note : ".");
+      p.textContent = "A daily check looks for newly announced vulnerabilities and patches anything that applies. " +
+        "Last run " + ago(sw.last_run) + (sw.note ? ": " + sw.note : ".");
+      var ul = document.getElementById("changelog");
+      (sw.changelog || []).forEach(function (c) {
+        var li = el("li");
+        li.appendChild(el("span", { "class": "when" }, c.date));
+        li.appendChild(document.createTextNode(c.text));
+        ul.appendChild(li);
+      });
     }
 
     fetch(SRC, { cache: "no-store" })
