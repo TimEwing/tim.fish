@@ -416,13 +416,22 @@
         p.textContent = "A scheduled sweep checks newly announced vulnerabilities against this server and patches what it can. It hasn't reported in yet.";
         return;
       }
-      p.textContent = "A daily check looks for newly announced vulnerabilities and patches anything that applies. " +
-        "Last run " + ago(sw.last_run) + (sw.note ? ": " + sw.note : ".");
-      var ul = document.getElementById("changelog");
+      p.textContent = "A daily check looks for newly announced vulnerabilities and patches anything that applies.";
+      var last = el("p", { "class": "muted" }, "Last run " + ago(sw.last_run) + (sw.note ? ": " + sw.note : ""));
+      p.parentNode.insertBefore(last, p.nextSibling);
+      // group entries by date, newest first, so each date shows once
+      var ul = document.getElementById("changelog"), groups = [];
       (sw.changelog || []).forEach(function (c) {
+        var g = groups.length && groups[groups.length - 1].date === c.date ? groups[groups.length - 1] : null;
+        if (!g) groups.push(g = { date: c.date, items: [] });
+        g.items.push(c.text);
+      });
+      groups.forEach(function (g) {
         var li = el("li");
-        li.appendChild(el("span", { "class": "when" }, c.date));
-        li.appendChild(document.createTextNode(c.text));
+        li.appendChild(el("span", { "class": "when" }, g.date));
+        var items = el("ul");
+        g.items.forEach(function (t) { items.appendChild(el("li", null, t)); });
+        li.appendChild(items);
         ul.appendChild(li);
       });
     }

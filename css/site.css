@@ -252,6 +252,9 @@ article figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem;
 .recent-row .req { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ffd6e4; }
 @media (max-width: 760px) { .recent-row { grid-template-columns: 6rem minmax(0, 1fr); } .recent-row .what, .recent-row .req { grid-column: 1 / -1; } }
 .bars .nodata { stroke: #5a5055; stroke-width: 2; stroke-dasharray: 2 2; }
-.changelog { list-style: none; padding: 0; margin: 0.5rem 0; font-size: 0.9rem; }
-.changelog li { padding: 0.25rem 0; border-bottom: 1px solid #221b1e; }
-.changelog .when { display: inline-block; width: 7rem; font-family: var(--mono); color: #b8aeb4; }
+.changelog { list-style: none; padding: 0; margin: 1rem 0; font-size: 0.9rem; }
+.changelog > li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.6rem 0; border-top: 1px solid #2b2427; }
+.changelog .when { font-family: var(--mono); color: #b8aeb4; line-height: 1.6; }
+.changelog ul { margin: 0; padding-left: 1.1rem; }
+.changelog ul li { margin: 0 0 0.2rem; }
+@media (max-width: 760px) { .changelog > li { grid-template-columns: minmax(0, 1fr); } }
