@@ -32,16 +32,6 @@ basics:
 
 sections:
 
-  # ---------------------------------------------------------------- education
-
-  cu-boulder:
-    kind: entry
-    heading: Education
-    title: Bachelor of Science - Engineering Physics
-    org: University of Colorado Boulder
-    start: 2016
-    end: 2021
-
   # ---------------------------------------------------------------- experience
 
   muon:
@@ -56,16 +46,16 @@ sections:
     items:
       leops:
         topic: Launch Operations
-        text: Flight Director and Anomaly Coordinator for the launch of 9 satellites.
+        text: Launched 9 satellites, working on-console as night-shift Flight Director or Anomaly Coordinator.
       procedures:
         topic: Mission Operations
         text: Wrote, tested, and executed procedures for commissioning and routine operations.
       anomalies:
         topic: Anomaly Response
-        text: Remote on-call first responder for anomalies as the fleet grew from 2 to 10 satellites.
+        text: On-call first responder for anomalies as the fleet grew from 2 to 10 satellites.
       fdir:
         topic: Automation
-        text: Built a ground-side fault response system, mitigating about one alert per satellite per day.
+        text: Built ground-side FDIR, mitigating about one alert per satellite per day.
       planning:
         topic: Mission Planning
         text: Built an orbit analysis tool that let stakeholders find observation opportunities.
@@ -77,10 +67,10 @@ sections:
         text: Built spacecraft telemetry dashboards with Grafana and InfluxDB.
       alerting:
         topic: Alerting
-        text: Helped connect satellite telemetry alerts to PagerDuty for on-call paging.
+        text: Connected satellite telemetry alerts to PagerDuty for on-call paging.
       onboarding:
         topic: Training
-        text: Onboarded and trained new operations engineers and operators.
+        text: Onboarded and trained new operations staff.
       solo-night:
         topic: Launch Operations
         text: Solo-staffed an overnight launch shift with four just-launched satellites.
@@ -111,7 +101,7 @@ sections:
       # "Topic - sentence" phrasing (Resume.pdf, 2024)
       daq-officer:
         topic: Test Operations
-        text: Wrote test plans and was Data Acquisition Officer for a root cause investigation.
+        text: Wrote test plans and was Data Acquisition Officer for an anomaly investigation.
       jupyter:
         topic: Software
         text: Integrated Jupyter into test infrastructure, opening it up to hardware engineers.
@@ -173,6 +163,9 @@ sections:
     items:
       path-planning:
         topic: Software
+        text: Developed path-planning algorithms for autonomous landscaping robots in Python.
+      path-planning-old:
+        topic: Software
         text: Reduced mower path planning to a Traveling Salesman Problem, solved with Google's OR-Tools.
       topology:
         topic: Topology
@@ -185,7 +178,7 @@ sections:
         text: Met the two-year path-planning goal in under a year.
 
       path-planning-bullet:
-        text: Developed complex path-planning algorithms for autonomous landscaping robots in Python.
+        text: Developed path-planning algorithms for autonomous landscaping robots in Python.
       pipeline-bullet:
         text: >-
           Built a modular, reusable, and scalable pipeline for path planning using Docker, Pulsar,
@@ -208,7 +201,7 @@ sections:
       cygnss-ops:
         group: "CYGNSS: NASA Pathfinder Mission, Constellation of 8 LEO weather satellites"
         topic: Mission Operations
-        text: Recovered critical data from a safe-mode satellite while solo-staffing a pass.
+        text: Served on-console as Flight Controller, and recovered critical data from a safe-mode satellite.
       cygnss-data:
         group: "CYGNSS: NASA Pathfinder Mission, Constellation of 8 LEO weather satellites"
         topic: Data Analysis
@@ -283,6 +276,17 @@ sections:
           Programmed a Raspberry Pi using Python and ROS. Software tasks included base-station-to-robot
           communications and motor/pneumatic control algorithms.
 
+  # ---------------------------------------------------------------- education
+
+  cu-boulder:
+    kind: entry
+    heading: Education
+    bold: title     # the degree is bold, not the school
+    title: Bachelor of Science - Engineering Physics
+    org: University of Colorado Boulder
+    start: 2016
+    end: 2021
+
   # ---------------------------------------------------------------- school projects & coursework
 
   new-horizons:
@@ -325,6 +329,7 @@ sections:
   coursework:
     kind: entry
     heading: Relevant Coursework
+    bold: title
     title: Selected Courses
     org: University of Colorado Boulder
     items:
@@ -372,12 +377,12 @@ sections:
       python:     { name: Python, since: 2014, level: Expert }
       git:        { name: Git, since: 2012, level: High }
       bash:       { name: Unix Shell (Bash), since: 2012, level: High }
-      kubernetes: { name: Kubernetes, periods: [[2021, 2022], [2024, 2026]], level: Moderate }   # Toro, Muon
-      aws:        { name: AWS, periods: [[2021, 2022], [2024, 2026]], level: Moderate }          # Toro, Muon
-      docker:     { name: Docker, since: 2021, until: 2026, level: High }                         # Toro, SpaceX, Muon
-      terraform:  { name: "Terraform, Terragrunt", since: 2024, until: 2026, level: Moderate }   # Muon
-      grafana:    { name: Grafana, since: 2022, until: 2026, level: Moderate }                     # SpaceX, Muon
-      sql:        { name: SQL, periods: [[2017, 2021], [2024, 2026]], level: Moderate }          # SwRI (Django), Muon (SQLAlchemy)
+      kubernetes: { name: Kubernetes, since: 2021, level: Moderate }   # Toro, Muon
+      aws:        { name: AWS, since: 2021, level: Moderate }          # Toro, Muon
+      docker:     { name: Docker, since: 2021, level: High }                         # Toro, SpaceX, Muon
+      terraform:  { name: "Terraform, Terragrunt", since: 2024, level: Moderate }   # Muon
+      grafana:    { name: Grafana, since: 2022, level: Moderate }                     # SpaceX, Muon
+      sql:        { name: SQL, since: 2017, level: Moderate }          # SwRI (Django), Muon (SQLAlchemy)
       cpp:        { name: C++, since: 2014, until: 2017, years: 4, level: Moderate }
       java:       { name: Java, since: 2012, until: 2018, years: 7, level: Moderate }
       go:         { name: Go, since: 2021, until: 2022, years: 1, level: Moderate }
@@ -409,6 +414,7 @@ sections:
   burning-man-2026:
     kind: entry
     heading: Field Work
+    bold: title
     title: Department of Public Works
     org: Black Rock City, Nevada
     start: 2026

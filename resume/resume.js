@@ -116,11 +116,13 @@
   const renderers = {
     entry(s) {
       const box = el("div", "entry");
-      if (s.title || s.org || s.location || dates(s)) {
+      // `location` stays in the data but isn't shown. The org is bold unless the section says `bold: title`.
+      if (s.title || s.org || dates(s)) {
         const what = el("span", "what");
-        if (s.title) what.append(el("strong", null, s.title));
-        const rest = [s.org, s.location].filter(Boolean).join(", ");
-        if (rest) what.append(s.title ? `, ${rest}` : el("strong", null, rest));
+        const boldTitle = s.bold === "title" || !s.org;
+        if (s.title) what.append(boldTitle ? el("strong", null, s.title) : s.title);
+        if (s.title && s.org) what.append(", ");
+        if (s.org) what.append(boldTitle ? s.org : el("strong", null, s.org));
         box.append(el("div", "entry-head", what, el("span", "when", dates(s))));
       }
       let group, ul;

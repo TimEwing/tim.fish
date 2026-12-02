@@ -17,10 +17,6 @@ sections:
     start: null
     end: null
 
-  cu-boulder:
-    heading: Employment History
-    title: BS in Physics
-
   swri:
     heading: Employment History
     title: Satellite flight controller, software engineer (intern)
@@ -40,3 +36,7 @@ sections:
     items:
       flight-director:
         topic: null        # drop the "Mission Operations -" label here
+
+  cu-boulder:
+    heading: Employment History
+    title: BS in Physics

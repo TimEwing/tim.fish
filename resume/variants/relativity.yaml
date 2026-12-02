@@ -9,24 +9,15 @@ basics:
   resume: https://tim.fish/resume/   # "Full resume" link in the contact block
 
 sections:
-  cu-boulder:
 
   muon:
     order: [fdir, anomalies, leops, procedures, telemetry, alerting, onboarding]
-    items:
-      fdir:
-        topic: Fault Management
-        text: Built a ground-side fault response system, mitigating ~1 alert per satellite per day.
 
   spacex:
     order: [safety, daq-officer, drivers, networking]
 
   toro:
-    order: [path-planning-bullet]
-    items:
-      path-planning-bullet:
-        topic: Autonomy
-        text: Developed path-planning algorithms for autonomous landscaping robots in Python.
+    order: [path-planning]
 
   swri:
     # No mission sub-headings here: each bullet names its mission, which saves three lines.
@@ -45,10 +36,8 @@ sections:
         topic: Commanding
       planning-tools:
         topic: Mission Planning
-        text: Worked on Django planning tools for Lucy observations and CYGNSS pass scheduling.
-
-  publications:
-    order: [cygnss-ops]
+        text: Built mission planning tools for Lucy observations and CYGNSS pass scheduling.
+  cu-boulder:
 
   technical-skills:
     order: [python, bash, git, docker, grafana, sql, kubernetes, aws]

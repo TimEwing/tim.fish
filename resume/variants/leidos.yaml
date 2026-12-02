@@ -7,7 +7,6 @@ basics:
   resume: https://tim.fish/resume/   # "Full resume" link in the contact block
 
 sections:
-  cu-boulder:
 
   muon:
     order: [procedures, anomalies, uplinks, telemetry, fdir, onboarding, antenna, leops]
@@ -20,6 +19,7 @@ sections:
 
   swri:
     order: [cygnss-ops, simpl, cygnss-data]
+  cu-boulder:
 
   burning-man-2026:
 

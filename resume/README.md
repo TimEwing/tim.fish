@@ -38,7 +38,7 @@ google-chrome --headless --no-pdf-header-footer --window-size=1200,1000 --virtua
 |---|---|
 | `kind` | `entry` (jobs, degrees, projects, plain lists), `publications`, or `skills` |
 | `heading` | big section header ("Experience"). Consecutive sections with the same heading share one header |
-| `title`, `org`, `location`, `start`, `end` | `entry` header line. All optional; leave them all out for a plain list |
+| `title`, `org`, `start`, `end` | `entry` header line ("Title, **Org**", with the org in bold; `bold: title` bolds the title instead, as for the degree). All optional; leave them all out for a plain list. `location` can be kept as a note but isn't shown |
 | `items` | the subsections/bullets, keyed by id |
 | `order` | which item ids show, in what order. Leave it out to show all items |
 
