@@ -40,4 +40,4 @@ sections:
   cu-boulder:
 
   technical-skills:
-    order: [python, bash, git, docker, grafana, sql, kubernetes, aws]
+    order: [python, bash, git, docker, grafana, sql, kubernetes, aws, ai]

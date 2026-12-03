@@ -391,6 +391,7 @@ sections:
       cad:        { name: "SolidWorks, Fusion 360", since: 2015, until: 2020, years: 5, level: Moderate }
       t-and-m:    { name: Test & Measurement Equipment, since: 2016, level: High }   # school labs on; SpaceX: scopes, DAQ, HV/vacuum test
       gmat:       { name: GMAT (open-source STK alternative), since: 2020, until: 2021, level: Basic }   # SwRI, last ~year
+      ai:         { name: Agentic Coding Tools, since: 2025, level: Moderate}
 
   general-skills:
     kind: entry
