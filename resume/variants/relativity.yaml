@@ -5,7 +5,7 @@
 title: Resume
 
 basics:
-  headline: Mission Operations, Fault Response, and Automation Engineer
+  headline: 
   resume: https://tim.fish/resume/   # "Full resume" link in the contact block
 
 sections:
@@ -36,7 +36,7 @@ sections:
         topic: Commanding
       planning-tools:
         topic: Mission Planning
-        text: Built mission planning tools for Lucy observations and CYGNSS pass scheduling.
+        text: Built mission planning tools for CYGNSS pass scheduling.
   cu-boulder:
 
   technical-skills:

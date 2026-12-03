@@ -81,7 +81,8 @@ sections:
         topic: Commissioning
         text: Helped commission a new satellite's high-speed antenna within a week of starting.
       apis:
-        topic: Integrated external APIs into tooling for commanding, telemetry, alerting, and analysis of orbital satellites.
+        topic: Integrations and Interfaces
+        text: Integrated and generated APIs and ICDs for commanding, telemetry, alerting, and analysis tooling for orbital satellites.
 
       # Short phrasings (BRC resume, 2025)
       climate-sats:
@@ -215,7 +216,7 @@ sections:
       lucy-ops:
         group: "Lucy: NASA Discovery Class Mission"
         topic: Mission Operations
-        text: Defined requirements for Lucy's command sequence editor with the science team.
+        text: Defined requirements and built infrastructure for Lucy's command sequence editor with the science team.
       lucy-software:
         group: "Lucy: NASA Discovery Class Mission"
         topic: Software
