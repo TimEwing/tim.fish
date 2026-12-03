@@ -82,7 +82,7 @@ sections:
         text: Helped commission a new satellite's high-speed antenna within a week of starting.
       apis:
         topic: Integrations and Interfaces
-        text: Integrated and generated APIs and ICDs for commanding, telemetry, alerting, and analysis tooling.
+        text: Integrated and defined APIs and ICDs for commanding, telemetry, alerting, and analysis tooling.
 
       # Short phrasings (BRC resume, 2025)
       climate-sats:

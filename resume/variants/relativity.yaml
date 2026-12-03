@@ -12,20 +12,21 @@ basics:
 sections:
 
   muon:
-    order: [fdir, anomalies, apis, leops, procedures, telemetry, alerting]
+    order: [fdir, alerting, anomalies, apis, leops, procedures, telemetry]
     items:
       fdir:
         topic: Fault Management
+        text: Built ground-side FDIR in Python that checked telemetry before commanding and validated responses, mitigating about one alert per satellite per day.
 
   spacex:
-    order: [safety, daq-officer, drivers, ground-stations]
+    order: [safety, daq-officer, computer-vision, ground-stations]
 
   toro:
     order: [path-planning]
 
   swri:
     # No mission sub-headings here: each bullet names its mission, which saves three lines.
-    order: [cygnss-ops, cygnss-data, lucy-ops, planning-tools]
+    order: [cygnss-ops, lucy-ops, cygnss-data, planning-tools]
     items:
       cygnss-ops:
         group: null
