@@ -11,7 +11,7 @@ basics:
 sections:
 
   muon:
-    order: [fdir, anomalies, leops, procedures, telemetry, alerting, onboarding]
+    order: [fdir, anomalies, leops, procedures, telemetry, alerting, apis]
 
   spacex:
     order: [safety, daq-officer, drivers, networking]
