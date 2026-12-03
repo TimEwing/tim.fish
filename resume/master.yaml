@@ -80,6 +80,15 @@ sections:
       antenna:
         topic: Commissioning
         text: Helped commission a new satellite's high-speed antenna within a week of starting.
+      gnss-fdir:
+        topic: Fault Management
+        text: "Built ground-side FDIR that auto-recovered GNSS lockups, the fleet's #1 safe-mode cause, for about 2 years until moved onboard."
+      safing-hotfix:
+        topic: Safing
+        text: Wrote a ground-side safing hotfix covering a flight software gap, unblocking instrument commissioning.
+      run-for-record:
+        topic: Launch Readiness
+        text: Ran the run-for-record test of MuSat4's deploy and boot sequence before launch, including HDRM firing.
       apis:
         topic: Integrations and Interfaces
         text: Integrated and defined APIs and ICDs for commanding, telemetry, alerting, and analysis tooling.
@@ -116,7 +125,7 @@ sections:
         text: Tested TWTAs and gimbals for Ku- and Ka-band satellite ground station antennas.
       computer-vision:
         topic: Computer Vision
-        text: Built an OpenCV inspection that caught far more Starlink Space Laser unit failures.
+        text: Built an OpenCV inspection that caught far more Starlink Space Laser failures than manual inspection.
       safety:
         topic: Test Safety
         text: Made safety calls on high-energy tests, including an evacuation during a catastrophic failure.

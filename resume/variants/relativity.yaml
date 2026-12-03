@@ -12,14 +12,17 @@ basics:
 sections:
 
   muon:
-    order: [fdir, alerting, anomalies, apis, leops, procedures, telemetry]
+    order: [fdir, safing-hotfix, alerting, anomalies, apis, leops, run-for-record, procedures]
     items:
       fdir:
         topic: Fault Management
-        text: Built ground-side FDIR in Python that checked telemetry before commanding and validated responses, mitigating about one alert per satellite per day.
+        text: "Built ground-side FDIR in Python that checked telemetry before commanding, validated responses, and auto-recovered GNSS lockups (the #1 safe-mode cause) until moved onboard."
 
   spacex:
     order: [safety, daq-officer, computer-vision, ground-stations]
+    items:
+      computer-vision:
+        topic: Optical Comms
 
   toro:
     order: [path-planning]
