@@ -5,16 +5,20 @@
 title: Resume
 
 basics:
-  headline: Satellite Operations, Automation, and Remediation Engineer
+  headline: Satellite Operations, FDIR, and Anomaly Response
+  relocation: Willing to relocate
   resume: https://tim.fish/resume/   # "Full resume" link in the contact block
 
 sections:
 
   muon:
-    order: [fdir, anomalies, leops, procedures, telemetry, alerting, apis]
+    order: [fdir, anomalies, apis, leops, procedures, telemetry, alerting]
+    items:
+      fdir:
+        topic: Fault Management
 
   spacex:
-    order: [safety, daq-officer, drivers, networking]
+    order: [safety, daq-officer, drivers, ground-stations]
 
   toro:
     order: [path-planning]

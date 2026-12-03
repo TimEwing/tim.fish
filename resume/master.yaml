@@ -55,7 +55,7 @@ sections:
         text: On-call first responder for anomalies as the fleet grew from 2 to 10 satellites.
       fdir:
         topic: Automation
-        text: Built ground-side FDIR, mitigating about one alert per satellite per day.
+        text: Built ground-side FDIR in Python, mitigating about one alert per satellite per day.
       planning:
         topic: Mission Planning
         text: Built an orbit analysis tool that let stakeholders find observation opportunities.
@@ -67,7 +67,7 @@ sections:
         text: Built spacecraft telemetry dashboards with Grafana and InfluxDB.
       alerting:
         topic: Alerting
-        text: Connected satellite telemetry alerts to PagerDuty for on-call paging.
+        text: Implemented telemetry alert routing to PagerDuty and proposed limit changes to FSW and GNC.
       onboarding:
         topic: Training
         text: Onboarded and trained new operations staff.
@@ -82,7 +82,7 @@ sections:
         text: Helped commission a new satellite's high-speed antenna within a week of starting.
       apis:
         topic: Integrations and Interfaces
-        text: Integrated and generated APIs and ICDs for commanding, telemetry, alerting, and analysis tooling for orbital satellites.
+        text: Integrated and generated APIs and ICDs for commanding, telemetry, alerting, and analysis tooling.
 
       # Short phrasings (BRC resume, 2025)
       climate-sats:
@@ -216,7 +216,7 @@ sections:
       lucy-ops:
         group: "Lucy: NASA Discovery Class Mission"
         topic: Mission Operations
-        text: Defined requirements and built infrastructure for Lucy's command sequence editor with the science team.
+        text: Defined requirements and built Lucy's command sequence editor and validator with the science team.
       lucy-software:
         group: "Lucy: NASA Discovery Class Mission"
         topic: Software
@@ -394,7 +394,7 @@ sections:
       cad:        { name: "SolidWorks, Fusion 360", since: 2015, until: 2020, years: 5, level: Moderate }
       t-and-m:    { name: Test & Measurement Equipment, since: 2016, level: High }   # school labs on; SpaceX: scopes, DAQ, HV/vacuum test
       gmat:       { name: GMAT (open-source STK alternative), since: 2020, until: 2021, level: Basic }   # SwRI, last ~year
-      ai:         { name: Agentic Coding Tools, since: 2025, level: Moderate}
+      ai:         { name: Agentic Coding Tools, since: 2025, level: High}
 
   general-skills:
     kind: entry
