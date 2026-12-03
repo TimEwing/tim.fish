@@ -46,7 +46,7 @@ sections:
     items:
       leops:
         topic: Launch Operations
-        text: Launched 9 satellites, working on-console as night-shift Flight Director or Anomaly Coordinator.
+        text: Launched 9 satellites, working on-console as night-shift Flight Director and Anomaly Coordinator.
       procedures:
         topic: Mission Operations
         text: Wrote, tested, and executed procedures for commissioning and routine operations.
