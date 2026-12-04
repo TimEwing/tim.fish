@@ -12,6 +12,8 @@ ai/index.html           AI usage notes: sitemap tree + a note per page. The page
 welcome/index.html      Typewriter "console" intro; its script lives in a <template> on the page.
 projects/<name>/        One page per project (vanity, livecoding, omnichrome, kepler, nh-convert, swri).
                         swri/ is unlisted: still served, but not linked from home or /ai/.
+screening/index.html    Unlisted and noindexed: links to password-protected video on mcp.tim.fish/movies/.
+                        Deliberately left out of SITEMAP in ai/index.html and off every other page.
 resume/                 Resume as data: master.yaml + variants/*.yaml, rendered by index.html.
                         Served live at /resume/ (there is no static PDF). See resume/README.md.
 server/index.html       Live status of the pandaemonium-alpha server: project map + attack tracking. All data comes
